@@ -247,7 +247,13 @@ test.describe('after a change on the profile', () => {
       return route.fulfill({ json: { success: true } });
     });
     await page.addInitScript(() => {
-      const created = { id: 'aVBhZA', toJSON: () => ({ id: 'aVBhZA', response: {} }) };
+      const bytes = (): ArrayBuffer => new Uint8Array([1, 2, 3]).buffer;
+      const created = {
+        id: 'aVBhZA',
+        rawId: bytes(),
+        type: 'public-key',
+        response: { clientDataJSON: bytes(), attestationObject: bytes() },
+      };
 
       navigator.credentials.create = (() => Promise.resolve(created)) as typeof navigator.credentials.create;
     });

@@ -23,7 +23,39 @@ const creationOptionsJSON = {
 const parsedRequestOptions = { challenge: new ArrayBuffer(0) };
 const parsedCreationOptions = { challenge: new ArrayBuffer(0) };
 
-const credentialJSON = { id: 'Y3JlZA', rawId: 'Y3JlZA', type: 'public-key' };
+const text = (value: string): ArrayBuffer => new TextEncoder().encode(value).buffer as ArrayBuffer;
+
+const assertion = {
+  id: 'Y3JlZA',
+  rawId: text('cred'),
+  type: 'public-key',
+  response: {
+    clientDataJSON: text('client'),
+    authenticatorData: text('auth'),
+    signature: text('sig'),
+    userHandle: null,
+  },
+};
+const assertionBody = {
+  id: 'Y3JlZA',
+  rawId: 'Y3JlZA',
+  type: 'public-key',
+  clientExtensionResults: {},
+  response: { clientDataJSON: 'Y2xpZW50', authenticatorData: 'YXV0aA', signature: 'c2ln' },
+};
+const attestation = {
+  id: 'Y3JlZA',
+  rawId: text('cred'),
+  type: 'public-key',
+  response: { clientDataJSON: text('client'), attestationObject: text('attest') },
+};
+const attestationBody = {
+  id: 'Y3JlZA',
+  rawId: 'Y3JlZA',
+  type: 'public-key',
+  clientExtensionResults: {},
+  response: { clientDataJSON: 'Y2xpZW50', attestationObject: 'YXR0ZXN0', transports: [] },
+};
 
 const notAllowedError = new DOMException('The operation was cancelled.', 'NotAllowedError');
 const abortError = new DOMException('The operation was aborted.', 'AbortError');
@@ -68,7 +100,7 @@ describe('PasskeyCeremony', () => {
 
   describe('authenticate', () => {
     it('should resolve ok when the server verifies the assertion', async () => {
-      const credential = { toJSON: () => credentialJSON };
+      const credential = assertion;
       installSupport(vi.fn().mockResolvedValue(credential), vi.fn());
 
       const outcome = ceremony.authenticate();
@@ -79,14 +111,14 @@ describe('PasskeyCeremony', () => {
 
       const loginRequest = await vi.waitFor(() => http.expectOne('/login/webauthn'));
       expect(loginRequest.request.method).toBe('POST');
-      expect(loginRequest.request.body).toEqual(credentialJSON);
+      expect(loginRequest.request.body).toEqual(assertionBody);
       loginRequest.flush({ authenticated: true, redirectUrl: '/' });
 
       await expect(outcome).resolves.toBe('ok');
     });
 
     it('should resolve refused on a 401 at verification', async () => {
-      const credential = { toJSON: () => credentialJSON };
+      const credential = assertion;
       installSupport(vi.fn().mockResolvedValue(credential), vi.fn());
 
       const outcome = ceremony.authenticate();
@@ -100,7 +132,7 @@ describe('PasskeyCeremony', () => {
     });
 
     it('should resolve refused when the server responds 200 but declines the assertion', async () => {
-      const credential = { toJSON: () => credentialJSON };
+      const credential = assertion;
       installSupport(vi.fn().mockResolvedValue(credential), vi.fn());
 
       const outcome = ceremony.authenticate();
@@ -127,7 +159,7 @@ describe('PasskeyCeremony', () => {
       ceremony = TestBed.inject(PasskeyCeremony);
       http = TestBed.inject(HttpTestingController);
 
-      const credential = { toJSON: () => credentialJSON };
+      const credential = assertion;
       installSupport(vi.fn().mockResolvedValue(credential), vi.fn());
 
       const outcome = ceremony.authenticate();
@@ -195,7 +227,7 @@ describe('PasskeyCeremony', () => {
 
   describe('register', () => {
     it('should resolve ok when the server accepts the registration', async () => {
-      const credential = { toJSON: () => credentialJSON };
+      const credential = attestation;
       installSupport(vi.fn(), vi.fn().mockResolvedValue(credential));
 
       const outcome = ceremony.register('MacBook');
@@ -206,14 +238,14 @@ describe('PasskeyCeremony', () => {
 
       const registerRequest = await vi.waitFor(() => http.expectOne('/webauthn/register'));
       expect(registerRequest.request.method).toBe('POST');
-      expect(registerRequest.request.body).toEqual({ publicKey: { credential: credentialJSON, label: 'MacBook' } });
+      expect(registerRequest.request.body).toEqual({ publicKey: { credential: attestationBody, label: 'MacBook' } });
       registerRequest.flush({ success: true });
 
       await expect(outcome).resolves.toBe('ok');
     });
 
     it('should resolve failed when the server reports success false', async () => {
-      const credential = { toJSON: () => credentialJSON };
+      const credential = attestation;
       installSupport(vi.fn(), vi.fn().mockResolvedValue(credential));
 
       const outcome = ceremony.register('MacBook');
