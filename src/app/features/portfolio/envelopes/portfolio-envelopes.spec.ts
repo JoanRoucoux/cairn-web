@@ -16,10 +16,15 @@ const envelopes: EnvelopePerformanceResponse[] = [
   { accountType: 'PEE', valueEur: 107700, share: 0.455, changeEur: 190, changeRatio: 0.0018 },
 ];
 
-const renderComponent = (state: AsyncState = 'ready', data = envelopes, masked = false): ReturnType<typeof render> =>
+const renderComponent = (
+  state: AsyncState = 'ready',
+  data = envelopes,
+  masked = false,
+  inputs: { range?: '1d' | '1m'; session?: string } = {},
+): ReturnType<typeof render> =>
   render(PortfolioEnvelopes, {
     imports: [getTranslocoTestingModule()],
-    inputs: { state, envelopes: data, range: '1m' },
+    inputs: { state, envelopes: data, range: '1m', ...inputs },
     providers: [
       provideZonelessChangeDetection(),
       { provide: LOCALE_ID, useValue: 'fr-FR' },
@@ -33,6 +38,12 @@ describe('PortfolioEnvelopes', () => {
 
     expect(await screen.findByText('enums.accountType.PEA')).toBeInTheDocument();
     expect(screen.getByText('37,3 %', { exact: false })).toBeInTheDocument();
+  });
+
+  it('should name the session on the one-day range when the last session is in the past', async () => {
+    await renderComponent('ready', envelopes, false, { range: '1d', session: 'Fri, 4 Dec' });
+
+    expect(await screen.findByText('portfolio.curve.period.session')).toBeInTheDocument();
   });
 
   it('should show only the percent change below lg, and the amount with the percent from lg', async () => {

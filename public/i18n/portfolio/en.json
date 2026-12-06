@@ -22,6 +22,7 @@
     "title": "Net worth",
     "error": "The total could not be loaded",
     "today": "today",
+    "session": "{{date}} session",
     "unrealizedGain": "Unrealized gain",
     "staleCount_one": "{{count}} quote is running late",
     "staleCount_other": "{{count}} quotes are running late"
@@ -40,7 +41,8 @@
       "1y": "over 1 year",
       "5y": "over 5 years",
       "max": "since the beginning",
-      "since": "since {{date}}"
+      "since": "since {{date}}",
+      "session": "{{date}} session"
     }
   },
   "envelopes": {

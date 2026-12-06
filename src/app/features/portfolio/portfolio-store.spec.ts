@@ -20,6 +20,7 @@ const portfolio = {
   unrealizedGainRatio: null,
   staleCount: 2,
   generatedAt: '2026-08-21T20:00:00Z',
+  sessionDate: '2026-08-21',
   byAssetClass: [],
   byAccount: [],
   holdings: [{ id: 'h1' }],
@@ -46,6 +47,7 @@ const performance = {
 };
 
 const intraday: IntradayHistoryResponse = {
+  date: '2026-08-21',
   points: [
     { at: '2026-08-21T08:00:00Z', totalEur: 278859.43 },
     { at: '2026-08-21T16:00:00Z', totalEur: 152318.64 },

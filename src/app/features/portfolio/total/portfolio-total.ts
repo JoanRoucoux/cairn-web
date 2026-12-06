@@ -39,6 +39,7 @@ export class PortfolioTotal {
 
   readonly state = input.required<AsyncState>();
   readonly portfolio = input<PortfolioResponse | undefined>();
+  readonly session = input<string | undefined>();
   readonly retry = output<void>();
 
   protected readonly excluded = computed(() => excludedTotal(this.portfolio()!));

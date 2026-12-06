@@ -1,8 +1,11 @@
+export const parisToday = (): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+
 type Portfolio = { totalEur: number; dayChangeEur: number };
 type Envelope = { accountType: string; valueEur: number; changeEur: number; changeRatio: number | null };
 
 type PerformanceFixtures = {
-  intradayHistory: { points: { at: string; totalEur: number }[] };
+  intradayHistory: { date: string; points: { at: string; totalEur: number }[] };
   performance: {
     range: string;
     from: string;
@@ -77,7 +80,7 @@ export const buildPerformanceFixtures = (portfolio: Portfolio, envelopes: Envelo
   const lastPriceAt = (points.at(-1) as { at: string }).at;
 
   return {
-    intradayHistory: { points },
+    intradayHistory: { date: parisToday(), points },
     performance: {
       range: '1d',
       from: '2026-08-27',

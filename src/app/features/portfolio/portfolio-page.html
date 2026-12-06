@@ -7,7 +7,12 @@
     <div class="grid grid-cols-1 gap-(--stack-section) lg:grid-cols-[1fr_360px]">
       <ui-card>
         <div class="flex h-full flex-col gap-5 lg:gap-8">
-          <app-portfolio-total [portfolio]="portfolio()" [state]="totalState()" (retry)="retryTotal()" />
+          <app-portfolio-total
+            [portfolio]="portfolio()"
+            [session]="session()"
+            [state]="totalState()"
+            (retry)="retryTotal()"
+          />
 
           <app-portfolio-curve
             class="flex min-h-0 flex-1 flex-col"
@@ -19,6 +24,7 @@
             [rangeChangeEur]="rangeChange()?.eur"
             [rangeChangeRatio]="rangeChange()?.ratio"
             [reconstructed]="reconstructed()"
+            [session]="session()"
             [shownRange]="shownRange()"
             [since]="since()"
             [startLabel]="'chart.startLabel' | transloco"
@@ -34,6 +40,7 @@
           <app-portfolio-envelopes
             [envelopes]="performance()?.byEnvelope ?? []"
             [range]="range()"
+            [session]="session()"
             [since]="since()"
             [state]="envelopesState()"
             (retry)="retryEnvelopes()"
