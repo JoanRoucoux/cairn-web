@@ -46,7 +46,7 @@
         <ui-field animate.enter="ui-enter-fade-up" [label]="'login.password' | transloco">
           <input
             autocomplete="current-password"
-            class="h-12 pr-12 lg:h-11 lg:pr-11"
+            class="h-12 lg:h-11"
             data-testid="login-password"
             enterkeyhint="go"
             surface="card"
@@ -56,9 +56,9 @@
             [type]="passwordShown() ? 'text' : 'password'"
           />
           <button
-            class="rounded-control absolute right-0 grid size-12 place-items-center text-(--muted-foreground) hover:text-(--foreground) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--ring) lg:size-11"
             data-testid="login-password-reveal"
             type="button"
+            uiFieldTrailing
             [attr.aria-label]="(passwordShown() ? 'login.hidePassword' : 'login.showPassword') | transloco"
             [attr.aria-pressed]="passwordShown()"
             (click)="toggleShown()"

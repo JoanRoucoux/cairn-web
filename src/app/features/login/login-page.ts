@@ -3,7 +3,7 @@ import { FormField } from '@angular/forms/signals';
 
 import { UiAlert } from '@joanroucoux/cairn-ui/alert';
 import { UiButton } from '@joanroucoux/cairn-ui/button';
-import { UiField } from '@joanroucoux/cairn-ui/field';
+import { UiField, UiFieldTrailing } from '@joanroucoux/cairn-ui/field';
 import { UiInput } from '@joanroucoux/cairn-ui/input';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideEye, LucideEyeOff, LucideKeyRound } from '@lucide/angular';
@@ -28,6 +28,7 @@ import { LoginStore } from './login-store';
     UiAlert,
     UiButton,
     UiField,
+    UiFieldTrailing,
     UiInput,
   ],
   templateUrl: './login-page.html',
