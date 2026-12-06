@@ -22,7 +22,6 @@
     "title": "Patrimoine",
     "error": "Le total n'a pas pu être chargé",
     "today": "aujourd'hui",
-    "session": "séance du {{date}}",
     "unrealizedGain": "Plus-value latente",
     "staleCount_one": "{{count}} cours en retard",
     "staleCount_other": "{{count}} cours en retard"
@@ -41,8 +40,7 @@
       "1y": "sur 1 an",
       "5y": "sur 5 ans",
       "max": "depuis le début",
-      "since": "depuis {{date}}",
-      "session": "séance du {{date}}"
+      "since": "depuis {{date}}"
     }
   },
   "envelopes": {

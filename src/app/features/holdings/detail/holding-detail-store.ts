@@ -115,13 +115,27 @@ export class HoldingDetailStore {
     const { range, quotes } = this.#series();
 
     if (range === '1d') {
-      const [previous, last] = quotes.slice(-2);
+      const today = parisDateString(new Date());
+      const start = parisStartOfDay(today);
+      const last = quotes.at(-1);
 
-      if (!previous || !last) {
+      if (!last) {
         return [];
       }
 
-      const start = parisStartOfDay(dayOf(last));
+      if (dayOf(last) !== today) {
+        return [
+          { t: start, v: last.price * quantity },
+          { t: Date.now(), v: last.price * quantity },
+        ];
+      }
+
+      const previous = quotes.at(-2);
+
+      if (!previous) {
+        return [];
+      }
+
       const end = Math.max(start, holding?.priceFetchedAt ? Date.parse(holding.priceFetchedAt) : Date.now());
 
       return [
@@ -144,10 +158,8 @@ export class HoldingDetailStore {
 
     const amount = last.v - first.v;
     const ratio = first.v === 0 ? null : amount / first.v;
-    const lastQuote = this.#series().quotes.at(-1);
-    const session = this.shownRange() === '1d' && lastQuote ? dayOf(lastQuote) : undefined;
 
-    return session && session !== parisDateString(new Date()) ? { amount, ratio, session } : { amount, ratio };
+    return { amount, ratio };
   });
 
   readonly #flash = signal<HoldingChange | null>(null);

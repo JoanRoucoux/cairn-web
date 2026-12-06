@@ -25,10 +25,9 @@ export class PortfolioEnvelopes {
   readonly envelopes = input<EnvelopePerformanceResponse[]>([]);
   readonly range = input.required<ChartRange>();
   readonly since = input<string | null>(null);
-  readonly session = input<string | undefined>();
   readonly retry = output<void>();
 
   protected readonly skeletonWidths = [70, 93, 116, 89, 112, 85];
 
-  protected readonly period = computed(() => periodLabel(this.range(), this.since(), this.session()));
+  protected readonly period = computed(() => periodLabel(this.range(), this.since()));
 }

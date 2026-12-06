@@ -18,19 +18,17 @@ const portfolio = {
   unrealizedGainEur: 21846.9,
   unrealizedGainRatio: 0.1534,
   staleCount: 0,
-  sessionDate: '2026-08-21',
 } as unknown as PortfolioResponse;
 
 describe('PortfolioTotal', () => {
   const renderComponent = async (inputs: {
     state?: 'loading' | 'error' | 'empty' | 'ready';
     portfolio?: PortfolioResponse;
-    session?: string;
     masked?: boolean;
   }): Promise<void> => {
     await render(PortfolioTotal, {
       imports: [getTranslocoTestingModule()],
-      inputs: { state: inputs.state ?? 'ready', portfolio: inputs.portfolio, session: inputs.session },
+      inputs: { state: inputs.state ?? 'ready', portfolio: inputs.portfolio },
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
@@ -51,20 +49,6 @@ describe('PortfolioTotal', () => {
 
     expect(await screen.findByText('+412,56 €', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('+0,30 %', { exact: false })).toBeInTheDocument();
-  });
-
-  it('should say today next to the day change when there is no session to name', async () => {
-    await renderComponent({ portfolio });
-
-    expect(await screen.findByText('portfolio.total.today')).toBeInTheDocument();
-    expect(screen.queryByText('portfolio.total.session')).not.toBeInTheDocument();
-  });
-
-  it('should name the session instead of today when the last session is in the past', async () => {
-    await renderComponent({ portfolio, session: 'Fri, 4 Dec' });
-
-    expect(await screen.findByText('portfolio.total.session')).toBeInTheDocument();
-    expect(screen.queryByText('portfolio.total.today')).not.toBeInTheDocument();
   });
 
   it('should hide only the euro figure of the day change when amounts are masked', async () => {

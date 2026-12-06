@@ -75,7 +75,7 @@ describe('HoldingDetailStore intraday', () => {
     }
   };
 
-  const pickSession = async (quotes: unknown[]): Promise<void> => {
+  const pickOneDay = async (quotes: unknown[]): Promise<void> => {
     quoteRequests().forEach((request) => request.flush([]));
     await settle();
     store.range.set('1d');
@@ -103,10 +103,10 @@ describe('HoldingDetailStore intraday', () => {
     });
   });
 
-  it('should draw the previous quote at the start of the session and the last one at the price time', async () => {
+  it('should draw the previous quote at midnight in Paris and the one of today at the price time', async () => {
     await withClock('2026-12-04T12:00:00Z', async () => {
       await open('h1', [{ ...holdings[0], priceFetchedAt: '2026-12-04T10:15:00Z' }]);
-      await pickSession([
+      await pickOneDay([
         { asOf: '2026-12-02', price: 10 },
         { asOf: '2026-12-03', price: 20 },
         { asOf: '2026-12-04', price: 25 },
@@ -120,10 +120,10 @@ describe('HoldingDetailStore intraday', () => {
     });
   });
 
-  it('should end the session now when the price time is unknown', async () => {
+  it('should end the day now when the price time is unknown', async () => {
     await withClock('2026-12-04T12:00:00Z', async () => {
       await open('h1');
-      await pickSession([
+      await pickOneDay([
         { asOf: '2026-12-03T18:00:00Z', price: 20 },
         { asOf: '2026-12-04T18:00:00Z', price: 25 },
       ]);
@@ -135,10 +135,10 @@ describe('HoldingDetailStore intraday', () => {
     });
   });
 
-  it('should never end the session before it starts', async () => {
+  it('should never end the day before it starts', async () => {
     await withClock('2026-12-04T12:00:00Z', async () => {
       await open('h1', [{ ...holdings[0], priceFetchedAt: '2026-12-01T10:00:00Z' }]);
-      await pickSession([
+      await pickOneDay([
         { asOf: '2026-12-03', price: 20 },
         { asOf: '2026-12-04', price: 25 },
       ]);
@@ -149,36 +149,37 @@ describe('HoldingDetailStore intraday', () => {
     });
   });
 
-  it('should name the session when the last quote is not from today', async () => {
+  it('should keep a line not quoted today flat from midnight to now', async () => {
     await withClock('2026-12-05T09:00:00Z', async () => {
       await open('h1');
-      await pickSession([
+      await pickOneDay([
         { asOf: '2026-12-03', price: 20 },
         { asOf: '2026-12-04', price: 25 },
       ]);
 
-      expect(store.rangeChange()).toEqual({ amount: 10, ratio: 0.25, session: '2026-12-04' });
+      expect(store.points()).toEqual([
+        { t: Date.parse('2026-12-04T23:00:00Z'), v: 50 },
+        { t: Date.parse('2026-12-05T09:00:00Z'), v: 50 },
+      ]);
+      expect(store.rangeChange()).toEqual({ amount: 0, ratio: 0 });
     });
   });
 
-  it('should leave the session out when the last quote is from today', async () => {
+  it('should draw nothing when the only quote is from today', async () => {
     await withClock('2026-12-04T12:00:00Z', async () => {
       await open('h1');
-      await pickSession([
-        { asOf: '2026-12-03', price: 20 },
-        { asOf: '2026-12-04', price: 25 },
-      ]);
+      await pickOneDay([{ asOf: '2026-12-04', price: 25 }]);
 
-      expect(store.rangeChange()).not.toHaveProperty('session');
+      expect(store.points()).toEqual([]);
+      expect(store.rangeChange()).toBeUndefined();
     });
   });
 
-  it('should draw nothing with a single quote', async () => {
+  it('should draw nothing without any quote', async () => {
     await open('h1');
-    await pickSession([{ asOf: '2026-12-04', price: 25 }]);
+    await pickOneDay([]);
 
     expect(store.points()).toEqual([]);
-    expect(store.rangeChange()).toBeUndefined();
   });
 
   it('should tell whether the line has intraday prices', async () => {

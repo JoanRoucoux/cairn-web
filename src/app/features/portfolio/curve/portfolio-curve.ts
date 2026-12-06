@@ -47,7 +47,6 @@ export class PortfolioCurve {
   readonly formats = input.required<ChartFormats>();
   readonly startLabel = input.required<string>();
   readonly since = input<string | null>(null);
-  readonly session = input<string | undefined>();
   readonly retry = output<void>();
   readonly rangeChange = output<ChartRange>();
 
@@ -55,9 +54,7 @@ export class PortfolioCurve {
   #language = inject(LanguageStore);
   #amountLabels = inject(UI_AMOUNT_LABELS);
 
-  protected readonly period = computed(() =>
-    periodLabel(this.shownRange() ?? this.range(), this.since(), this.session()),
-  );
+  protected readonly period = computed(() => periodLabel(this.shownRange() ?? this.range(), this.since()));
 
   protected readonly rangeOptions = computed<SegmentedOption[]>(() => {
     this.#language.activeLang();

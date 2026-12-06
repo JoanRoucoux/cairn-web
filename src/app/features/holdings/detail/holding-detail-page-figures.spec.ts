@@ -54,7 +54,7 @@ describe('HoldingDetailPage figures', () => {
             en: {},
             fr: {},
             'holdings/en': {
-              detail: { tooltip: '{{value}} / {{price}}', rangeChange: { session: '{{date}} session' } },
+              detail: { tooltip: '{{value}} / {{price}}' },
             },
             'holdings/fr': {},
           },
@@ -122,7 +122,7 @@ describe('HoldingDetailPage figures', () => {
     expect(screen.queryByRole('radio', { name: 'chart.range.1d' })).not.toBeInTheDocument();
   });
 
-  it('labels the 1D change with the session day when the last quote is not from today', async () => {
+  it('labels the 1D change of a line not quoted today as today', async () => {
     const user = userEvent.setup();
     await renderPage();
 
@@ -136,7 +136,10 @@ describe('HoldingDetailPage figures', () => {
       ]);
     });
 
-    expect(await screen.findByTestId('range-change')).toHaveTextContent('Fri 3 Jan session');
+    const change = await screen.findByTestId('range-change');
+
+    expect(change).toHaveTextContent('0.00%');
+    expect(change).toHaveTextContent('holdings.detail.rangeChange.1d');
   });
 
   it('gives the chart tooltip the value and the unit price', async () => {

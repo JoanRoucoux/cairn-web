@@ -29,7 +29,6 @@ const renderCurve = (
     rangeChangeRatio: number | null | undefined;
     reconstructed: boolean;
     since: string | null;
-    session: string;
   }> = {},
 ): ReturnType<typeof render> =>
   render(PortfolioCurve, {
@@ -81,12 +80,6 @@ describe('PortfolioCurve', () => {
     await renderCurve({ range: '1d' });
 
     expect(await screen.findByText('portfolio.curve.period.1d')).toBeInTheDocument();
-  });
-
-  it('should name the session on the one-day range when the last session is in the past', async () => {
-    await renderCurve({ range: '1d', session: 'Fri, 4 Dec' });
-
-    expect(await screen.findByText('portfolio.curve.period.session')).toBeInTheDocument();
   });
 
   it('should show the range change line for every range beyond one day', async () => {

@@ -17,7 +17,6 @@ import { PortfolioCurve } from './curve/portfolio-curve';
 import { PortfolioEnvelopes } from './envelopes/portfolio-envelopes';
 import { PortfolioPage } from './portfolio-page';
 import { PortfolioStore } from './portfolio-store';
-import { PortfolioTotal } from './total/portfolio-total';
 
 const portfolio = {
   totalEur: 152318.64,
@@ -27,7 +26,6 @@ const portfolio = {
   unrealizedGainRatio: null,
   staleCount: 2,
   generatedAt: '2026-08-21T20:00:00Z',
-  sessionDate: '2026-08-21',
   byAssetClass: [],
   byAccount: [],
   holdings: [{ id: 'h1' }],
@@ -122,32 +120,6 @@ describe('PortfolioPage', () => {
     await renderPage();
 
     expect(await screen.findByText('enums.accountType.PEA')).toBeInTheDocument();
-  });
-
-  it('should name the session day to its blocks when the last session is in the past', async () => {
-    const { fixture } = await renderPage();
-
-    await vi.waitFor(() => {
-      expect(fixture.debugElement.query(By.directive(PortfolioTotal)).componentInstance.session()).toBe('Fri 21 Aug');
-    });
-    expect(await screen.findAllByText('portfolio.curve.period.session')).toHaveLength(2);
-    expect(screen.getByText('portfolio.total.session')).toBeInTheDocument();
-  });
-
-  it('should keep saying today when the last session is today', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-
-    try {
-      vi.setSystemTime(new Date('2026-08-21T12:00:00Z'));
-      const { fixture } = await renderPage();
-
-      await vi.waitFor(() => {
-        expect(screen.getByText('portfolio.total.today')).toBeInTheDocument();
-      });
-      expect(fixture.debugElement.query(By.directive(PortfolioTotal)).componentInstance.session()).toBeUndefined();
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('should render the curve', async () => {
