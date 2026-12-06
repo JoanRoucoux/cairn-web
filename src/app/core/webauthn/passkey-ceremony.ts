@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
 
+import { assertionJSON, attestationJSON } from './credential-json';
+
 export type PasskeyOutcome = 'ok' | 'cancelled' | 'refused' | 'unsupported' | 'failed';
 
 const isDismissal = (error: unknown): boolean =>
@@ -36,7 +38,10 @@ export class PasskeyCeremony {
       }
 
       const response = await firstValueFrom(
-        this.#http.post<{ authenticated: boolean }>('/login/webauthn', (credential as PublicKeyCredential).toJSON()),
+        this.#http.post<{ authenticated: boolean }>(
+          '/login/webauthn',
+          assertionJSON(credential as PublicKeyCredential),
+        ),
       );
 
       return response.authenticated ? 'ok' : 'refused';
@@ -65,7 +70,7 @@ export class PasskeyCeremony {
 
       const response = await firstValueFrom(
         this.#http.post<{ success: boolean }>('/webauthn/register', {
-          publicKey: { credential: (credential as PublicKeyCredential).toJSON(), label },
+          publicKey: { credential: attestationJSON(credential as PublicKeyCredential), label },
         }),
       );
 
