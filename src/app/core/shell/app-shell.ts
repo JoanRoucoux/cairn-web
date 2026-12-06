@@ -59,6 +59,7 @@ export const deepestData = (route: ActivatedRoute): ShellRouteData => {
 })
 export class AppShell {
   protected readonly profilePaths = PROFILE_PATHS;
+  protected readonly portfolioPaths = PORTFOLIO_PATHS;
 
   #router = inject(Router);
   #route = inject(ActivatedRoute);

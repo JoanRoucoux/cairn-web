@@ -7,7 +7,13 @@
 
 <div class="flex min-h-dvh pt-[env(safe-area-inset-top)]">
   <aside class="hidden w-(--sidebar-width) shrink-0 flex-col gap-4 px-4 pb-5 shadow-[1px_0_0_var(--hairline)] lg:flex">
-    <app-cairn-logo class="h-(--header-height) px-3" />
+    <a
+      class="rounded-control self-start focus-visible:outline-2 focus-visible:outline-(--ring)"
+      data-testid="home-logo"
+      [routerLink]="portfolioPaths.home"
+    >
+      <app-cairn-logo class="h-(--header-height) px-3" />
+    </a>
 
     <nav class="flex flex-col gap-0.5" [attr.aria-label]="'shell.primary' | transloco">
       @for (destination of destinations; track destination.path) {
