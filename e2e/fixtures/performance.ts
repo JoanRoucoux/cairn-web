@@ -1,5 +1,4 @@
-export const parisToday = (): string =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+const parisToday = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
 type Portfolio = { totalEur: number; dayChangeEur: number };
 type Envelope = { accountType: string; valueEur: number; changeEur: number; changeRatio: number | null };

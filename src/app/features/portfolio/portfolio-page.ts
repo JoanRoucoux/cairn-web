@@ -52,19 +52,6 @@ export class PortfolioPage {
   protected readonly shownRange = this.#store.shownRange;
   protected readonly movers = this.#store.movers;
 
-  protected readonly session = computed(() => {
-    const session = this.#store.session();
-
-    return session
-      ? new Intl.DateTimeFormat(this.#locale, {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-          timeZone: 'UTC',
-        }).format(Date.parse(`${session}T00:00:00Z`))
-      : undefined;
-  });
-
   protected readonly isEmpty = computed(() => this.totalState() === 'empty');
 
   protected readonly chartFormats = computed(() => chartFormats(this.#locale, this.#masked(), this.shownRange()));

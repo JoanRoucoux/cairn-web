@@ -20,7 +20,6 @@ const portfolio = {
   unrealizedGainRatio: null,
   staleCount: 2,
   generatedAt: '2026-08-21T20:00:00Z',
-  sessionDate: '2026-08-21',
   byAssetClass: [],
   byAccount: [],
   holdings: [{ id: 'h1' }],

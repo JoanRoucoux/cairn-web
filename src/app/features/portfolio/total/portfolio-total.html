@@ -35,13 +35,7 @@
               <app-amount-separator />
               {{ portfolio.dayChangeRatio | ratio: { signed: true, decimals: 2 } }}
             </ui-delta>
-            <span class="text-(--muted-foreground)">
-              @if (session(); as session) {
-                {{ 'portfolio.total.session' | transloco: { date: session } }}
-              } @else {
-                {{ 'portfolio.total.today' | transloco }}
-              }
-            </span>
+            <span class="text-(--muted-foreground)">{{ 'portfolio.total.today' | transloco }}</span>
           </span>
 
           @if (excluded(); as excluded) {
