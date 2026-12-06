@@ -19,12 +19,11 @@ import { HoldingService } from '@core/api-client/holding/holding.service';
 import { QuoteService } from '@core/api-client/quote/quote.service';
 
 import { type ChartRange, rangeStart } from '@shared/chart/chart-range';
+import { parisDateString } from '@shared/format/paris-date';
 
 import { type HoldingChange, HoldingChanges } from '../holding-changes';
 
 const EPOCH = '1900-01-01';
-
-const isoToday = (): string => new Date().toISOString().slice(0, 10);
 
 @Injectable()
 export class HoldingDetailStore {
@@ -55,7 +54,7 @@ export class HoldingDetailStore {
     stream: ({ params }) =>
       this.#quotesApiClient.listQuotes(params.instrumentId, {
         from: rangeStart(params.range) ?? EPOCH,
-        to: isoToday(),
+        to: parisDateString(new Date()),
       }),
     defaultValue: [],
   });
