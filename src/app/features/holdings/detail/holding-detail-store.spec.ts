@@ -10,8 +10,23 @@ import { HoldingChanges } from '../holding-changes';
 import { HoldingDetailStore } from './holding-detail-store';
 
 const holdings = [
-  { id: 'h1', instrumentId: 'i1', instrumentName: 'BNP Paribas Easy S&P 500', quantity: 2, marketValueEur: 22515.47 },
-  { id: 'h2', instrumentId: 'i2', instrumentName: 'Amundi MSCI World Swap', marketValueEur: 19903 },
+  {
+    id: 'h1',
+    instrumentId: 'i1',
+    instrumentName: 'BNP Paribas Easy S&P 500',
+    assetClass: 'ETF',
+    priceSource: 'YAHOO',
+    quantity: 2,
+    marketValueEur: 22515.47,
+  },
+  {
+    id: 'h2',
+    instrumentId: 'i2',
+    instrumentName: 'Amundi MSCI World Swap',
+    assetClass: 'FUND',
+    priceSource: 'AMUNDI',
+    marketValueEur: 19903,
+  },
 ];
 
 describe('HoldingDetailStore', () => {
@@ -148,6 +163,25 @@ describe('HoldingDetailStore', () => {
 
     expect(httpTesting.match((request) => request.url.includes('/quotes'))).toHaveLength(1);
     httpTesting.match((request) => request.url.includes('/quotes')).forEach((request) => request.flush([]));
+  });
+
+  it('should end the quotes range on the Paris day just after midnight in Paris', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-04T23:30:00Z'));
+
+    try {
+      configure('h1');
+      TestBed.tick();
+      httpTesting.expectOne('/api/holdings').flush(holdings);
+      await settle();
+
+      const [request] = httpTesting.match((candidate) => candidate.url.includes('/quotes'));
+
+      expect(request?.request.params.get('to')).toBe('2026-12-05');
+      request?.flush([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('should reload the holdings and the quotes', async () => {

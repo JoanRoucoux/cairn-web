@@ -50,7 +50,14 @@ describe('HoldingDetailPage figures', () => {
     const { fixture } = await render(TestHost, {
       imports: [
         getTranslocoTestingModule({
-          langs: { en: {}, fr: {}, 'holdings/en': { detail: { tooltip: '{{value}} / {{price}}' } }, 'holdings/fr': {} },
+          langs: {
+            en: {},
+            fr: {},
+            'holdings/en': {
+              detail: { tooltip: '{{value}} / {{price}}', rangeChange: { session: '{{date}} session' } },
+            },
+            'holdings/fr': {},
+          },
         }),
       ],
       routes: [{ path: 'holdings/:holdingId', component: HoldingDetailPage }],
@@ -100,6 +107,36 @@ describe('HoldingDetailPage figures', () => {
     });
 
     await vi.waitFor(() => expect(rangeKey()).toBe('1m'));
+  });
+
+  it('offers the 1D range on a line with intraday prices', async () => {
+    await renderPage();
+
+    expect(await screen.findByRole('radio', { name: 'chart.range.1d' })).toBeInTheDocument();
+  });
+
+  it('does not offer the 1D range on a fund priced once a day', async () => {
+    await renderPage({ ...holding, assetClass: 'FUND', priceSource: 'AMUNDI' });
+
+    expect(await screen.findByRole('radio', { name: 'chart.range.7d' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'chart.range.1d' })).not.toBeInTheDocument();
+  });
+
+  it('labels the 1D change with the session day when the last quote is not from today', async () => {
+    const user = userEvent.setup();
+    await renderPage();
+
+    await user.click(await screen.findByRole('radio', { name: 'chart.range.1d' }));
+    await vi.waitFor(() => {
+      const pending = httpTesting.match((request) => request.url.includes('/quotes'));
+      expect(pending).toHaveLength(1);
+      pending[0]?.flush([
+        { asOf: '2020-01-02', price: 30 },
+        { asOf: '2020-01-03', price: 33 },
+      ]);
+    });
+
+    expect(await screen.findByTestId('range-change')).toHaveTextContent('Fri 3 Jan session');
   });
 
   it('gives the chart tooltip the value and the unit price', async () => {

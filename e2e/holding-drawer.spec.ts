@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { mockApi } from './fixtures/api';
 import { expect, test } from './fixtures/base-test';
+import { peeHolding } from './fixtures/envelope-holdings';
 
 const AMUNDI_ID = '11111111-1111-1111-1111-111111111111';
 
@@ -51,6 +52,21 @@ test.describe('the detail drawer', () => {
     await page.goto(`/holdings/${AMUNDI_ID}`);
 
     await expect(page.getByRole('dialog', { name: 'Holding detail' })).toBeVisible();
+  });
+
+  test('offers the 1D range on an equity line', async ({ page }) => {
+    await openDrawer(page);
+
+    await expect(drawer(page).getByRole('radio', { name: '1D' })).toBeVisible();
+  });
+
+  test('does not offer the 1D range on a fund line', async ({ page }) => {
+    const fund = { ...peeHolding, assetClass: 'FUND', priceSource: 'AMUNDI' };
+    await page.route('**/api/holdings', (route) => route.fulfill({ json: [fund] }));
+    await page.goto(`/holdings/${fund.id}`);
+
+    await expect(drawer(page).getByRole('radio', { name: '7D' })).toBeVisible();
+    await expect(drawer(page).getByRole('radio', { name: '1D' })).toHaveCount(0);
   });
 
   test('opens over the list on the 0.36 veil, 440 wide, the table kept at seven columns', async ({ page }) => {

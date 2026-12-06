@@ -111,7 +111,8 @@
       "1m": "sur 1 mois",
       "1y": "sur 1 an",
       "5y": "sur 5 ans",
-      "max": "depuis l'achat"
+      "max": "depuis l'achat",
+      "session": "séance du {{date}}"
     },
     "panel": "Détail de la ligne",
     "priceSource": "Source du cours",

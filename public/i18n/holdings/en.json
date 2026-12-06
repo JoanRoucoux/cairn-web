@@ -111,7 +111,8 @@
       "1m": "over 1 month",
       "1y": "over 1 year",
       "5y": "over 5 years",
-      "max": "since purchase"
+      "max": "since purchase",
+      "session": "{{date}} session"
     },
     "panel": "Holding detail",
     "priceSource": "Price source",
