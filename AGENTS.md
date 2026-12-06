@@ -181,8 +181,8 @@ cairn-web is a standalone application: it owns its navigation shell, its theme a
 - **Three kinds of time.** An instant the user reads (a quote time, the 1D chart, passkey dates)
   shows in the device's zone. A date-only value (`priceAsOf`, a daily chart point) is formatted in
   UTC, the zone it was parsed in, or a device behind UTC shows the day before. The portfolio's
-  calendar day (the `date` sent to the API, whether a quote is from today, the start of a range) is
-  the Europe/Paris day the backend defines: `parisDateString()`. Unit tests run in America/New_York
+  calendar day (the `to` sent to the history API, whether a quote is from today, the start of a range) is
+  the Europe/Paris day the backend defines: `parisDateString()`. The 1D range sends no date: the backend answers with the last session, and `PortfolioResponse.sessionDate` names its day, which the labels show instead of "today" once it is not today. Unit tests run in America/New_York
   (`src/test-setup.ts`) so a slip shows; Playwright runs in Europe/Paris.
 - **Never rebuild a provider URL from `priceSource` and `sourceRef`.** The backend computes
   `externalUrl`; duplicating the rule here would make it live in two places.

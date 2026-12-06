@@ -5,7 +5,7 @@ import { buildAllocationFixtures } from './allocation';
 import { setCashBalance } from './cash-balance';
 import { EXTRA_ACCOUNTS, EXTRA_HOLDINGS, buildEnvelopes } from './envelope-holdings';
 import { buildUsdHolding } from './non-eur-holding';
-import { buildPerformanceFixtures, buildTrendSeries } from './performance';
+import { buildPerformanceFixtures, buildTrendSeries, parisToday } from './performance';
 import { summarizeByAccount, totalsOf } from './portfolio-summary';
 import { getPreferences, resetPreferences, updatePreferences } from './preferences';
 import { buildSearchHandler } from './search';
@@ -136,7 +136,7 @@ const { totalEur, dayChangeEur, unrealizedGainEur } = totalsOf(holdings);
 const cashEur = 20_000;
 const etfEur = totalEur - staleHolding.marketValueEur - cashEur;
 
-const portfolio = {
+export const portfolio = {
   totalEur,
   dayChangeEur,
   dayChangeRatio: dayChangeEur / (totalEur - dayChangeEur),
@@ -146,6 +146,7 @@ const portfolio = {
   unvaluedCount: 1,
   nonEurCount: 1,
   generatedAt: '2026-08-27T18:00:00Z',
+  sessionDate: parisToday(),
   byAssetClass: [
     { label: 'ETF', valueEur: etfEur, share: etfEur / totalEur },
     { label: 'CRYPTO', valueEur: staleHolding.marketValueEur, share: staleHolding.marketValueEur / totalEur },

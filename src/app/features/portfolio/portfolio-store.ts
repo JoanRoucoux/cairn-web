@@ -77,7 +77,7 @@ export class PortfolioStore {
     params: () => this.range(),
     stream: ({ params }): Observable<HistoryOrIntraday> =>
       params === '1d'
-        ? this.#historyApiClient.getIntradayHistory({ date: parisDateString(new Date()) })
+        ? this.#historyApiClient.getIntradayHistory()
         : this.#historyApiClient.getHistory({
             mode: 'constant-mix',
             from: rangeStart(params) ?? EPOCH,
@@ -142,6 +142,12 @@ export class PortfolioStore {
   });
 
   readonly portfolioValue = computed<PortfolioResponse | undefined>(() => settledValue(this.portfolio, undefined));
+
+  readonly session = computed<string | undefined>(() => {
+    const sessionDate = this.portfolioValue()?.sessionDate;
+
+    return sessionDate && sessionDate !== parisDateString(new Date()) ? sessionDate : undefined;
+  });
 
   readonly performanceValue = computed<PerformanceResponse | undefined>(() =>
     settledValue(this.performance, undefined),

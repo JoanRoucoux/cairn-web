@@ -1,4 +1,4 @@
-import { mockApi } from './fixtures/api';
+import { mockApi, portfolio as portfolioFixture } from './fixtures/api';
 import { expect, test } from './fixtures/base-test';
 import { PortfolioPageObject } from './pages/portfolio-page';
 
@@ -12,6 +12,17 @@ test.describe('portfolio', () => {
     await portfolio.goto();
 
     await expect(page.getByTestId('total-excluded')).toHaveText('Excluding 2 lines');
+  });
+
+  test('names the session day instead of today when the last session is in the past', async ({ page }) => {
+    await page.route('**/api/portfolio', (route) =>
+      route.fulfill({ json: { ...portfolioFixture, sessionDate: '2026-12-04' } }),
+    );
+    const portfolio = new PortfolioPageObject(page);
+    await portfolio.goto();
+
+    await expect(portfolio.totalValue).toContainText(/Fri,? (Dec 4|4 Dec) session/);
+    await expect(portfolio.totalValue).not.toContainText('today');
   });
 
   test('shows six ranges, all at a 44px touch target', async ({ browser }) => {
