@@ -51,6 +51,23 @@ describe('AppShell', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('should take the logo back to the portfolio', async () => {
+    const user = userEvent.setup();
+    await renderShell([
+      { path: '', component: StubPage },
+      { path: 'lignes', component: StubPage },
+    ]);
+    await settleSession();
+    await TestBed.inject(Router).navigateByUrl('/lignes');
+
+    const logo = screen.getByRole('link', { name: 'Cairn' });
+    expect(logo).toHaveAttribute('href', '/');
+
+    await user.click(logo);
+
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
+  });
+
   it('should expose the primary navigation under a name', async () => {
     await renderShell();
     await settleSession();
