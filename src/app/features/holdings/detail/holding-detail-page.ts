@@ -132,7 +132,12 @@ export class HoldingDetailPage {
 
   protected readonly rangeOptions = computed<SegmentedOption[]>(() => {
     this.#language.activeLang();
-    return CHART_RANGES.map((value) => ({ value, label: this.#transloco.translate(`chart.range.${value}`) }));
+    const intraday = this.#store.intraday();
+
+    return CHART_RANGES.filter((value) => value !== '1d' || intraday).map((value) => ({
+      value,
+      label: this.#transloco.translate(`chart.range.${value}`),
+    }));
   });
 
   protected readonly startLabel = computed(() => {

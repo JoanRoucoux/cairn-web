@@ -10,8 +10,23 @@ import { HoldingChanges } from '../holding-changes';
 import { HoldingDetailStore } from './holding-detail-store';
 
 const holdings = [
-  { id: 'h1', instrumentId: 'i1', instrumentName: 'BNP Paribas Easy S&P 500', quantity: 2, marketValueEur: 22515.47 },
-  { id: 'h2', instrumentId: 'i2', instrumentName: 'Amundi MSCI World Swap', marketValueEur: 19903 },
+  {
+    id: 'h1',
+    instrumentId: 'i1',
+    instrumentName: 'BNP Paribas Easy S&P 500',
+    assetClass: 'ETF',
+    priceSource: 'YAHOO',
+    quantity: 2,
+    marketValueEur: 22515.47,
+  },
+  {
+    id: 'h2',
+    instrumentId: 'i2',
+    instrumentName: 'Amundi MSCI World Swap',
+    assetClass: 'FUND',
+    priceSource: 'AMUNDI',
+    marketValueEur: 19903,
+  },
 ];
 
 describe('HoldingDetailStore', () => {

@@ -6,6 +6,12 @@
         <app-amount-separator /> {{ change.ratio | ratio: { signed: true, decimals: 2 } }}
       }
     </ui-delta>
-    <span class="text-(--muted-foreground)">{{ 'holdings.detail.rangeChange.' + range() | transloco }}</span>
+    <span class="text-(--muted-foreground)">
+      @if (session(); as date) {
+        {{ 'holdings.detail.rangeChange.session' | transloco: { date } }}
+      } @else {
+        {{ 'holdings.detail.rangeChange.' + range() | transloco }}
+      }
+    </span>
   </div>
 }

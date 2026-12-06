@@ -19,11 +19,16 @@ import { HoldingService } from '@core/api-client/holding/holding.service';
 import { QuoteService } from '@core/api-client/quote/quote.service';
 
 import { type ChartRange, rangeStart } from '@shared/chart/chart-range';
-import { parisDateString } from '@shared/format/paris-date';
+import { parisDateString, parisStartOfDay } from '@shared/format/paris-date';
 
 import { type HoldingChange, HoldingChanges } from '../holding-changes';
+import { hasIntradayQuotes } from './intraday';
+import type { RangeChange } from './range-change/holding-detail-range-change';
 
 const EPOCH = '1900-01-01';
+const SESSION_LOOKBACK_DAYS = 10;
+
+const dayOf = (quote: QuoteResponse): string => quote.asOf.slice(0, 10);
 
 @Injectable()
 export class HoldingDetailStore {
@@ -34,8 +39,6 @@ export class HoldingDetailStore {
 
   readonly holdingId = toSignal(this.#route.paramMap.pipe(map((params) => params.get('holdingId') ?? undefined)));
 
-  readonly range = signal<ChartRange>('1m');
-
   readonly holdings = rxResource({
     stream: () => this.#holdingsApiClient.listHoldings(),
     defaultValue: [],
@@ -45,6 +48,17 @@ export class HoldingDetailStore {
     this.holdings.hasValue() ? this.holdings.value().find((candidate) => candidate.id === this.holdingId()) : undefined,
   );
 
+  readonly intraday = computed(() => {
+    const holding = this.holding();
+
+    return holding ? hasIntradayQuotes(holding) : false;
+  });
+
+  readonly range = linkedSignal<boolean, ChartRange>({
+    source: this.intraday,
+    computation: (intraday, previous) => (previous?.value === '1d' && !intraday ? '1m' : (previous?.value ?? '1m')),
+  });
+
   readonly quotes = rxResource({
     params: () => {
       const instrumentId = this.holding()?.instrumentId;
@@ -53,7 +67,10 @@ export class HoldingDetailStore {
     },
     stream: ({ params }) =>
       this.#quotesApiClient.listQuotes(params.instrumentId, {
-        from: rangeStart(params.range) ?? EPOCH,
+        from:
+          params.range === '1d'
+            ? parisDateString(new Date(Date.now() - SESSION_LOOKBACK_DAYS * 86_400_000))
+            : (rangeStart(params.range) ?? EPOCH),
         to: parisDateString(new Date()),
       }),
     defaultValue: [],
@@ -93,12 +110,30 @@ export class HoldingDetailStore {
   readonly quotesRetrying = this.#retrying.asReadonly();
 
   readonly points = computed<ChartPoint[]>(() => {
-    const quantity = this.holding()?.quantity ?? 0;
+    const holding = this.holding();
+    const quantity = holding?.quantity ?? 0;
+    const { range, quotes } = this.#series();
 
-    return this.#series().quotes.map((quote) => ({ t: Date.parse(quote.asOf), v: quote.price * quantity }));
+    if (range === '1d') {
+      const [previous, last] = quotes.slice(-2);
+
+      if (!previous || !last) {
+        return [];
+      }
+
+      const start = parisStartOfDay(dayOf(last));
+      const end = Math.max(start, holding?.priceFetchedAt ? Date.parse(holding.priceFetchedAt) : Date.now());
+
+      return [
+        { t: start, v: previous.price * quantity },
+        { t: end, v: last.price * quantity },
+      ];
+    }
+
+    return quotes.map((quote) => ({ t: Date.parse(quote.asOf), v: quote.price * quantity }));
   });
 
-  readonly rangeChange = computed(() => {
+  readonly rangeChange = computed<RangeChange | undefined>(() => {
     const points = this.points();
     const first = points[0];
     const last = points.at(-1);
@@ -108,8 +143,11 @@ export class HoldingDetailStore {
     }
 
     const amount = last.v - first.v;
+    const ratio = first.v === 0 ? null : amount / first.v;
+    const lastQuote = this.#series().quotes.at(-1);
+    const session = this.shownRange() === '1d' && lastQuote ? dayOf(lastQuote) : undefined;
 
-    return { amount, ratio: first.v === 0 ? null : amount / first.v };
+    return session && session !== parisDateString(new Date()) ? { amount, ratio, session } : { amount, ratio };
   });
 
   readonly #flash = signal<HoldingChange | null>(null);
