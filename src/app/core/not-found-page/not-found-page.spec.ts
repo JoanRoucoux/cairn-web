@@ -21,6 +21,12 @@ describe('NotFoundPage', () => {
     expect(screen.getByText('notFound.description')).toBeInTheDocument();
   });
 
+  it('should paint the ambient ground, as no shell carries it here', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('main')).toHaveClass('bg-ambient');
+  });
+
   it('should link back to the home page', async () => {
     await renderPage();
 
