@@ -254,20 +254,25 @@ test.describe('holding detail', () => {
     await page.goto('/holdings/11111111-1111-1111-1111-111111111111');
     await expect(page.getByRole('heading', { name: 'Amundi MSCI World' })).toBeVisible();
 
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const scroller = page.locator('article.overflow-y-auto');
+    await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+    await expect
+      .poll(() => scroller.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop))
+      .toBeLessThan(1);
 
-    const lastLineBottom = await page.evaluate(() => {
-      let node: Element = document.querySelector('#main-content')!;
-      while (node.lastElementChild) {
-        node = node.lastElementChild;
-      }
-      return node.getBoundingClientRect().bottom;
-    });
-    const actionBar = await page.locator('ui-action-bar').boundingBox();
-    const tabBar = await page.locator('nav[ui-tab-bar]').boundingBox();
+    const lastLineBottom = await scroller.evaluate((node) =>
+      Math.max(
+        ...Array.from(node.firstElementChild!.querySelectorAll('*'))
+          .map((element) => element.getBoundingClientRect())
+          .filter((rect) => rect.height > 0)
+          .map((rect) => rect.bottom),
+      ),
+    );
+    const actionBar = (await page.locator('ui-action-bar').boundingBox())!;
+    const tabBar = (await page.locator('nav[ui-tab-bar]').boundingBox())!;
 
-    expect(lastLineBottom).toBeLessThanOrEqual(actionBar!.y);
-    expect(actionBar!.y + actionBar!.height).toBeLessThanOrEqual(tabBar!.y);
+    expect(lastLineBottom).toBeLessThanOrEqual(actionBar.y);
+    expect(actionBar.y + actionBar.height).toBeLessThanOrEqual(tabBar.y);
 
     await context.close();
   });
