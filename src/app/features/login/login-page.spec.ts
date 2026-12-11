@@ -50,6 +50,12 @@ describe('LoginPage', () => {
     await user.click(screen.getByTestId('login-submit'));
   };
 
+  it('should paint the ambient ground, as no shell carries it here', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('main')).toHaveClass('bg-ambient');
+  });
+
   it('should reload the application once the session is open', async () => {
     const user = userEvent.setup();
     await renderPage();

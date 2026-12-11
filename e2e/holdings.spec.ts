@@ -246,4 +246,34 @@ test.describe('holding detail', () => {
 
     await context.close();
   });
+
+  test('keeps the last line of the page above the action bar and the tab bar on the iPhone', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await mockApi(page);
+    await page.goto('/holdings/11111111-1111-1111-1111-111111111111');
+    await expect(page.getByRole('heading', { name: 'Amundi MSCI World' })).toBeVisible();
+
+    const scroller = page.locator('article.overflow-y-auto');
+    await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+    await expect
+      .poll(() => scroller.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop))
+      .toBeLessThan(1);
+
+    const lastLineBottom = await scroller.evaluate((node) =>
+      Math.max(
+        ...Array.from(node.firstElementChild!.querySelectorAll('*'))
+          .map((element) => element.getBoundingClientRect())
+          .filter((rect) => rect.height > 0)
+          .map((rect) => rect.bottom),
+      ),
+    );
+    const actionBar = (await page.locator('ui-action-bar').boundingBox())!;
+    const tabBar = (await page.locator('nav[ui-tab-bar]').boundingBox())!;
+
+    expect(lastLineBottom).toBeLessThanOrEqual(actionBar.y);
+    expect(actionBar.y + actionBar.height).toBeLessThanOrEqual(tabBar.y);
+
+    await context.close();
+  });
 });

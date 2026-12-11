@@ -6,7 +6,7 @@ import { expect, test } from './fixtures/base-test';
 const AMUNDI_ID = '11111111-1111-1111-1111-111111111111';
 
 type Motion = {
-  kind: 'css' | 'waapi';
+  kind: 'css' | 'waapi' | 'leave';
   name: string;
   from: string;
   tag: string;
@@ -39,6 +39,23 @@ const recordMotion = (page: Page): Promise<void> =>
         }),
       true,
     );
+    new MutationObserver((records) =>
+      records
+        .filter(
+          (record) =>
+            (record.target as Element).classList.contains('ui-leave-fade') &&
+            !record.oldValue?.split(' ').includes('ui-leave-fade'),
+        )
+        .forEach((record) =>
+          log.push({
+            kind: 'leave',
+            name: 'ui-leave-fade',
+            from: '',
+            at: performance.now(),
+            ...describe(record.target as Element),
+          }),
+        ),
+    ).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
     Element.prototype.animate = function (this: Element, keyframes, options) {
       const first = (Array.isArray(keyframes) ? keyframes[0] : keyframes) ?? {};
       const name = Object.keys(first).find((key) => key !== 'offset' && key !== 'easing') ?? '';
@@ -118,7 +135,7 @@ test.describe('after a change on desktop', () => {
     await expect(row(page, AMUNDI_ID)).toHaveCount(0);
     await expect(toast(page)).toHaveText('Holding deleted');
     const entries = await motion(page);
-    const fade = entries.find((entry) => entry.name === 'cairn-fade-out' && entry.text.includes('Amundi MSCI World'));
+    const fade = entries.find((entry) => entry.name === 'ui-leave-fade' && entry.text.includes('Amundi MSCI World'));
     const slides = entries.filter((entry) => entry.name === 'transform' && entry.tag === 'TR');
 
     expect(fade).toBeDefined();

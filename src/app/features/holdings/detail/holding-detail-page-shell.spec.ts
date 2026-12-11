@@ -59,6 +59,28 @@ describe('HoldingDetailPage shell', () => {
     httpTesting.expectOne('/api/holdings').flush([]);
   });
 
+  it('should pad the phone scroller by the action bar token, not a fixed length', async () => {
+    await renderPage();
+    httpTesting.expectOne('/api/holdings').flush([
+      {
+        id: 'h1',
+        instrumentId: 'i1',
+        instrumentName: 'Contoso Index Fund',
+        accountName: 'Northwind PEA',
+        accountType: 'PEA',
+        assetClass: 'ETF',
+        quantity: 10,
+        priceSource: 'YAHOO',
+        stale: false,
+      },
+    ]);
+
+    const scroller = await screen.findByRole('article');
+    await vi.waitFor(() => expect(scroller).toHaveClass('pb-[calc(var(--action-bar-height,0px)+1rem)]'));
+    expect(scroller).not.toHaveClass('pb-25');
+    httpTesting.match((request) => request.url.includes('/quotes')).forEach((request) => request.flush([]));
+  });
+
   it('should tell the user when the holdings could not be loaded', async () => {
     await renderPage();
     httpTesting.expectOne('/api/holdings').flush('boom', { status: 500, statusText: 'Server error' });

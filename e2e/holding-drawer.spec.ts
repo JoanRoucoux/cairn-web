@@ -235,13 +235,15 @@ test.describe('the detail drawer', () => {
           new Promise<string[]>((resolve) => {
             const seen = new Set<string>();
             const start = performance.now();
+            let shown: number | undefined;
             const sample = (): void => {
               const dialog = document.querySelector('ui-drawer dialog');
 
               if (dialog) {
+                shown ??= performance.now();
                 seen.add(getComputedStyle(dialog).transform);
               }
-              if (performance.now() - start < 400) {
+              if (shown === undefined ? performance.now() - start < 5_000 : performance.now() - shown < 400) {
                 requestAnimationFrame(sample);
               } else {
                 resolve([...seen]);

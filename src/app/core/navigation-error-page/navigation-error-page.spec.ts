@@ -20,6 +20,12 @@ describe('NavigationErrorPage', () => {
 
   beforeEach(() => reload.mockClear());
 
+  it('should paint the ambient ground, as no shell carries it here', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('main')).toHaveClass('bg-ambient');
+  });
+
   it('should display the navigation error message', async () => {
     await renderPage();
 

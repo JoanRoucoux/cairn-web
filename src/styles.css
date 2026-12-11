@@ -6,6 +6,7 @@
 @source '../node_modules/@joanroucoux/cairn-ui';
 
 html {
+  background-color: var(--ambient-base);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
@@ -15,7 +16,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--foreground);
-  background-color: var(--background);
+  background-color: var(--ambient-base);
   -webkit-font-smoothing: antialiased;
 }
 
