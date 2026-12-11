@@ -68,6 +68,42 @@ describe('AppShell', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
   });
 
+  describe('glass', () => {
+    it('should paint the ambient ground on the shell root', async () => {
+      await renderShell();
+      await settleSession();
+
+      expect(screen.getByTestId('shell-root')).toHaveClass('bg-ambient');
+    });
+
+    it('should float the sidebar as inset regular glass', async () => {
+      await renderShell();
+      await settleSession();
+      const sidebar = screen.getAllByRole('navigation', { name: 'shell.primary' }).at(0)?.closest('aside');
+
+      expect(sidebar).toHaveClass('glass-regular', 'rounded-float', 'lg:fixed', 'lg:top-3', 'lg:bottom-3', 'lg:left-3');
+      expect(sidebar?.className).not.toContain('hairline');
+    });
+
+    it('should float the header as sticky regular glass on desktop', async () => {
+      await renderShell();
+      await settleSession();
+      const header = screen.getByRole('banner');
+
+      expect(header).toHaveClass('lg:glass-regular', 'lg:rounded-float', 'lg:sticky', 'lg:top-3');
+      expect(header.className).not.toContain('hairline');
+    });
+
+    it('should leave the tab bar to position itself', async () => {
+      await renderShell();
+      await settleSession();
+      const tabBar = screen.getAllByRole('navigation', { name: 'shell.primary' }).at(1);
+
+      expect(tabBar).toHaveClass('lg:hidden');
+      expect(tabBar).not.toHaveClass('fixed', 'inset-x-0', 'bottom-0');
+    });
+  });
+
   it('should expose the primary navigation under a name', async () => {
     await renderShell();
     await settleSession();

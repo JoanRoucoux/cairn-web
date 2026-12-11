@@ -246,4 +246,29 @@ test.describe('holding detail', () => {
 
     await context.close();
   });
+
+  test('keeps the last line of the page above the action bar and the tab bar on the iPhone', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await mockApi(page);
+    await page.goto('/holdings/11111111-1111-1111-1111-111111111111');
+    await expect(page.getByRole('heading', { name: 'Amundi MSCI World' })).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    const lastLineBottom = await page.evaluate(() => {
+      let node: Element = document.querySelector('#main-content')!;
+      while (node.lastElementChild) {
+        node = node.lastElementChild;
+      }
+      return node.getBoundingClientRect().bottom;
+    });
+    const actionBar = await page.locator('ui-action-bar').boundingBox();
+    const tabBar = await page.locator('nav[ui-tab-bar]').boundingBox();
+
+    expect(lastLineBottom).toBeLessThanOrEqual(actionBar!.y);
+    expect(actionBar!.y + actionBar!.height).toBeLessThanOrEqual(tabBar!.y);
+
+    await context.close();
+  });
 });
