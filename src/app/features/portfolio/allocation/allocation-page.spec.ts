@@ -105,6 +105,17 @@ describe('AllocationPage', () => {
     expect(await screen.findByText('portfolio.allocation.total')).toBeInTheDocument();
   });
 
+  it('should render the total as a hero figure on the ground with subdued cents', async () => {
+    await renderPage();
+
+    const figure = await screen.findByTestId('allocation-total-figure');
+
+    expect(figure).toHaveClass('text-hero');
+    expect(figure).toHaveTextContent('152 318,00 €');
+    expect(figure.querySelectorAll('ui-amount span').length).toBeGreaterThan(1);
+    expect(figure.closest('ui-card')).toBeNull();
+  });
+
   it('should show the total from the accounts call when the classes call fails', async () => {
     await renderPage(FAIL);
 
