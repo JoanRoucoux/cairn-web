@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
+import { LOCALE_ID, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
+import { UI_AMOUNT_MASKED } from '@joanroucoux/cairn-ui/amount';
+import type { ChartPoint } from '@joanroucoux/cairn-ui/line-chart';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { type RenderResult, render, screen } from '@testing-library/angular';
 import { userEvent } from '@testing-library/user-event';
@@ -73,6 +75,8 @@ const emptyHistory: HistoryResponse = { mode: 'constant-mix', reconstructed: fal
 describe('PortfolioPage', () => {
   let httpTesting: HttpTestingController;
 
+  const masked = signal(false);
+
   const renderPage = async (
     respondToPortfolio: (request: ReturnType<HttpTestingController['expectOne']>) => void = (request) =>
       request.flush(portfolio),
@@ -93,6 +97,7 @@ describe('PortfolioPage', () => {
         { provide: LOCALE_ID, useValue: 'en-GB' },
         provideTranslocoScope('portfolio'),
         PortfolioStore,
+        { provide: UI_AMOUNT_MASKED, useValue: masked },
       ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
@@ -108,7 +113,10 @@ describe('PortfolioPage', () => {
     return rendered;
   };
 
-  afterEach(() => httpTesting.verify());
+  afterEach(() => {
+    masked.set(false);
+    httpTesting.verify();
+  });
 
   it('should display the total portfolio value', async () => {
     await renderPage();
@@ -319,5 +327,63 @@ describe('PortfolioPage', () => {
 
     httpTesting.expectOne((request) => request.url === '/api/portfolio/performance').flush(performance);
     await vi.waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
+  it('should put the hero on the ground, outside any card, across the whole grid', async () => {
+    await renderPage();
+
+    const hero = await screen.findByTestId('portfolio-hero');
+
+    expect(hero).toHaveClass('xl:col-span-2');
+    expect(hero.closest('ui-card')).toBeNull();
+    expect(hero).toContainElement(screen.getByTestId('total-value'));
+    expect(hero).toContainElement(screen.getByRole('img'));
+  });
+
+  it('should keep one order, hero then envelopes then movers, in a single column below xl and two columns from xl', async () => {
+    await renderPage();
+
+    const hero = await screen.findByTestId('portfolio-hero');
+    const envelopes = screen.getByTestId('portfolio-envelopes');
+    const movers = screen.getByTestId('portfolio-movers');
+
+    expect(hero.compareDocumentPosition(envelopes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(envelopes.compareDocumentPosition(movers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hero.parentElement).toHaveClass('grid-cols-1', 'xl:grid-cols-[1fr_2fr]');
+    expect(movers.className).not.toMatch(/order-|col-start|row-start/);
+    expect(envelopes.className).not.toMatch(/order-|col-start|row-start/);
+  });
+
+  const scrub = (rendered: RenderResult<PortfolioPage>, point: ChartPoint | null): void => {
+    const curve = rendered.fixture.debugElement.query(By.directive(PortfolioCurve)).componentInstance as PortfolioCurve;
+    curve.activeChange.emit(point);
+    rendered.fixture.detectChanges();
+  };
+
+  it('should show the scrubbed value in the headline and restore the live total on release', async () => {
+    const rendered = await renderPage();
+    await screen.findByRole('img');
+
+    scrub(rendered, { t: Date.UTC(2026, 7, 20), v: 200000 });
+
+    await vi.waitFor(() => expect(screen.getByTestId('total-figure')).toHaveTextContent('€200,000.00'));
+    expect(screen.getByTestId('total-scrub-change')).toHaveTextContent('−€78,859.43');
+
+    scrub(rendered, null);
+
+    await vi.waitFor(() => expect(screen.getByTestId('total-figure')).toHaveTextContent('€152,318.64'));
+    expect(screen.queryByTestId('total-scrub-change')).not.toBeInTheDocument();
+  });
+
+  it('should keep the scrubbed headline masked when amounts are hidden', async () => {
+    masked.set(true);
+    const rendered = await renderPage();
+    await screen.findByRole('img');
+
+    scrub(rendered, { t: Date.UTC(2026, 7, 20), v: 200000 });
+
+    await vi.waitFor(() => expect(screen.getByTestId('total-scrub-change')).toBeInTheDocument());
+    expect(screen.getByTestId('total-figure')).not.toHaveTextContent('200');
+    expect(screen.getByTestId('total-scrub-change')).not.toHaveTextContent('78');
   });
 });

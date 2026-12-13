@@ -32,7 +32,6 @@
     "error": "The curve could not be loaded",
     "empty": "No history yet for this period.",
     "reconstructed": "Reconstructed curve: today's composition applied to past prices, not the value measured at the time.",
-    "sinceStart": "since the beginning",
     "period": {
       "1d": "today",
       "7d": "over 7 days",

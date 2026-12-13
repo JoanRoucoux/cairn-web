@@ -49,6 +49,7 @@ export class PortfolioCurve {
   readonly since = input<string | null>(null);
   readonly retry = output<void>();
   readonly rangeChange = output<ChartRange>();
+  readonly activeChange = output<ChartPoint | null>();
 
   #transloco = inject(TranslocoService);
   #language = inject(LanguageStore);

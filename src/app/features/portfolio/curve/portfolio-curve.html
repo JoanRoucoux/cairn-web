@@ -66,12 +66,11 @@
 
         <div class="flex min-h-[205px] flex-1 flex-col lg:min-h-79">
           <ui-line-chart
+            area
             axisGap="auto"
             class="block flex-1"
-            tooltip="auto"
+            tooltip="date"
             [axisFormat]="formats().axis"
-            [deltaFormat]="formats().delta"
-            [deltaSuffix]="'portfolio.curve.sinceStart' | transloco"
             [label]="chartLabelKey() | transloco: chartLabelParams()"
             [points]="points()"
             [rangeKey]="shownRange() ?? range()"
@@ -80,6 +79,7 @@
             [timeFormat]="formats().time"
             [valueColumnLabel]="'chart.value' | transloco"
             [valueFormat]="formats().value"
+            (activeChange)="activeChange.emit($event)"
           />
         </div>
 

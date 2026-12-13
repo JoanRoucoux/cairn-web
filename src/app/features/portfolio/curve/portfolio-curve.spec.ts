@@ -138,11 +138,24 @@ describe('PortfolioCurve', () => {
     expect(await screen.findByText('portfolio.curve.period.since')).toBeInTheDocument();
   });
 
-  it('should follow each change in the tooltip with the start of the range', async () => {
+  it('should draw the area under the line and show only the date at the cursor', async () => {
     const { fixture } = await renderCurve();
     const chart = fixture.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
 
-    expect(chart.deltaSuffix()).toBe('portfolio.curve.sinceStart');
+    expect(chart.area()).toBe(true);
+    expect(chart.tooltip()).toBe('date');
+  });
+
+  it('should forward the scrubbed point and its release', async () => {
+    const { fixture } = await renderCurve();
+    const chart = fixture.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
+    const seen: (ChartPoint | null)[] = [];
+    fixture.componentInstance.activeChange.subscribe((point: ChartPoint | null) => seen.push(point));
+
+    chart.activeChange.emit(points[0] as ChartPoint);
+    chart.activeChange.emit(null);
+
+    expect(seen).toEqual([points[0], null]);
   });
 
   it('should offer the six ranges', async () => {

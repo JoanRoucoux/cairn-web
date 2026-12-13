@@ -7,7 +7,6 @@ import { UI_AMOUNT_MASKED } from '@joanroucoux/cairn-ui/amount';
 import { type AsyncState, UiAsync } from '@joanroucoux/cairn-ui/async';
 import { UiBackLink } from '@joanroucoux/cairn-ui/back-link';
 import { UiButton } from '@joanroucoux/cairn-ui/button';
-import { UiCard } from '@joanroucoux/cairn-ui/card';
 import { UiDrawer } from '@joanroucoux/cairn-ui/drawer';
 import { type ChartPoint, UiLineChart } from '@joanroucoux/cairn-ui/line-chart';
 import { UiMenu, UiMenuItem, UiMenuTrigger } from '@joanroucoux/cairn-ui/menu';
@@ -59,7 +58,6 @@ import type { SellResult } from './sell-dialog/holding-sell-dialog-store';
     UiAsync,
     UiBackLink,
     UiButton,
-    UiCard,
     UiDrawer,
     UiHighlight,
     UiLineChart,
@@ -147,18 +145,7 @@ export class HoldingDetailPage {
 
   protected readonly chart = computed(() => chartFormats(this.#locale, this.#masked(), this.shownRange()));
 
-  protected readonly tooltipFormat = computed(() => {
-    this.#language.activeLang();
-
-    const quantity = this.holding()!.quantity;
-    const { value } = this.chart();
-
-    return (point: ChartPoint): string =>
-      this.#transloco.translate('holdings.detail.tooltip', {
-        value: value(point.v),
-        price: value(point.v / quantity),
-      });
-  });
+  protected readonly activePoint = signal<ChartPoint | null>(null);
 
   protected readonly pricingInstrument = signal<{ id: string; name: string } | undefined>(undefined);
   protected readonly buyOpen = signal(false);

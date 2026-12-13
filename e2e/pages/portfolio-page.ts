@@ -6,7 +6,9 @@ export class PortfolioPageObject {
   readonly totalValue: Locator;
   readonly envelopeRows: Locator;
   readonly chart: Locator;
-  readonly tooltip: Locator;
+  readonly cursorDate: Locator;
+  readonly scrubChange: Locator;
+  readonly totalFigure: Locator;
   readonly moversList: Locator;
   readonly moversTable: Locator;
   readonly hideAmounts: Locator;
@@ -17,7 +19,9 @@ export class PortfolioPageObject {
     this.totalValue = page.getByTestId('total-value');
     this.envelopeRows = page.getByRole('listitem');
     this.chart = page.getByRole('img', { name: /net worth|patrimoine/i });
-    this.tooltip = page.getByTestId('chart-tooltip');
+    this.cursorDate = page.locator('[data-chart-cursor-date]');
+    this.scrubChange = page.getByTestId('total-scrub-change');
+    this.totalFigure = page.getByTestId('total-figure');
     this.moversList = page.getByTestId('movers-list');
     this.moversTable = page.getByTestId('movers-table');
     this.hideAmounts = page.getByTestId('hide-amounts');

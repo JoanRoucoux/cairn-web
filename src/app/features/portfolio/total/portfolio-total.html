@@ -22,21 +22,39 @@
 
     @if (portfolio(); as portfolio) {
       <div class="flex flex-col gap-1" data-testid="total-value">
-        <span class="text-display font-semibold">
-          <ui-amount currency="EUR" numeric="proportional" [value]="portfolio.totalEur" />
+        <span class="text-hero font-semibold" data-testid="total-figure">
+          <ui-amount
+            currency="EUR"
+            fraction="subdued"
+            numeric="proportional"
+            [value]="scrub()?.value ?? portfolio.totalEur"
+          />
         </span>
 
         <div
           class="text-label mt-1 flex flex-col gap-0.5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-1"
         >
-          <span class="flex gap-1.5">
-            <ui-delta [unknownLabel]="'portfolio.unknown' | transloco" [value]="portfolio.dayChangeEur">
-              <ui-amount currency="EUR" signed whenMasked="hide" [value]="portfolio.dayChangeEur" />
-              <app-amount-separator />
-              {{ portfolio.dayChangeRatio | ratio: { signed: true, decimals: 2 } }}
-            </ui-delta>
-            <span class="text-(--muted-foreground)">{{ 'portfolio.total.today' | transloco }}</span>
-          </span>
+          @if (scrub(); as scrub) {
+            <span class="flex gap-1.5" data-testid="total-scrub-change">
+              <ui-delta [unknownLabel]="'portfolio.unknown' | transloco" [value]="scrub.amount">
+                <ui-amount currency="EUR" signed whenMasked="hide" [value]="scrub.amount" />
+                @if (scrub.ratio !== null) {
+                  <app-amount-separator />
+                  {{ scrub.ratio | ratio: { signed: true, decimals: 2 } }}
+                }
+              </ui-delta>
+              <span class="text-(--muted-foreground)">{{ scrub.date }}</span>
+            </span>
+          } @else {
+            <span class="flex gap-1.5">
+              <ui-delta [unknownLabel]="'portfolio.unknown' | transloco" [value]="portfolio.dayChangeEur">
+                <ui-amount currency="EUR" signed whenMasked="hide" [value]="portfolio.dayChangeEur" />
+                <app-amount-separator />
+                {{ portfolio.dayChangeRatio | ratio: { signed: true, decimals: 2 } }}
+              </ui-delta>
+              <span class="text-(--muted-foreground)">{{ 'portfolio.total.today' | transloco }}</span>
+            </span>
+          }
 
           @if (excluded(); as excluded) {
             <span class="text-caption font-medium text-(--stale) lg:hidden" data-testid="total-excluded-mobile">
