@@ -12,6 +12,13 @@ HTMLDialogElement.prototype.close = function (this: HTMLDialogElement): void {
   this.dispatchEvent(new Event('close'));
 };
 
+HTMLElement.prototype.showPopover ??= function (this: HTMLElement): void {
+  this.setAttribute('data-popover-open', '');
+};
+HTMLElement.prototype.hidePopover ??= function (this: HTMLElement): void {
+  this.removeAttribute('data-popover-open');
+};
+
 globalThis.ResizeObserver ??= class {
   observe = (): undefined => undefined;
   unobserve = (): undefined => undefined;

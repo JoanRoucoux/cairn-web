@@ -7,7 +7,7 @@
 
 <div class="bg-ambient flex min-h-dvh pt-[env(safe-area-inset-top)]" data-testid="shell-root">
   <aside
-    class="glass-regular rounded-float hidden w-[calc(var(--sidebar-width)-0.75rem)] shrink-0 flex-col gap-4 px-4 pb-5 lg:fixed lg:top-3 lg:bottom-3 lg:left-3 lg:flex"
+    class="surface-rail hidden w-(--sidebar-width) shrink-0 flex-col gap-4 px-4 pb-5 lg:fixed lg:inset-y-0 lg:left-0 lg:flex"
   >
     <a
       class="rounded-control self-start focus-visible:outline-2 focus-visible:outline-(--ring)"
@@ -21,6 +21,7 @@
       @for (destination of destinations; track destination.path) {
         <a ui-nav-item [active]="isActive(destination.path)" [routerLink]="destination.path">
           <app-shell-destination-icon navIcon [icon]="destination.icon" [size]="20" />
+          <app-shell-destination-icon navIconActive [filled]="true" [icon]="destination.icon" [size]="20" />
           {{ destination.labelKey | transloco }}
         </a>
       }
@@ -29,17 +30,17 @@
 
   <div class="flex min-w-0 grow flex-col lg:ml-(--sidebar-width)">
     <header
-      class="lg:glass-regular lg:rounded-float h-(--header-height) px-4 lg:sticky lg:top-3 lg:z-30 lg:mx-3 lg:mt-3 lg:px-(--gutter)"
+      ui-app-bar
       [class.max-lg:hidden]="mobileHeaderless()"
+      [compactTitle]="largeTitleKey() ?? '' | transloco"
+      [largeTitle]="largeTitle()"
     >
-      <div class="mx-auto flex h-full max-w-[1120px] items-center justify-between lg:gap-6">
+      <div class="flex h-full items-center justify-between px-(--gutter) lg:gap-6" data-testid="app-bar-row">
         <div class="flex items-center gap-2">
           @if (headerKey(); as key) {
-            <h1 class="text-heading font-semibold" [class.max-lg:hidden]="mobileHeaderHidden()">
+            <h1 class="text-[1.625rem] leading-8 font-semibold max-lg:hidden">
               {{ key | transloco }}
             </h1>
-          } @else {
-            <span></span>
           }
         </div>
 
@@ -75,10 +76,17 @@
     <app-offline-banner />
 
     <main class="grow pb-(--tab-bar-height) lg:pb-0" id="main-content">
-      <div class="px-(--gutter) pt-2 pb-[29px] lg:pt-6 lg:pb-12" [class.max-lg:pt-0]="mobileHeaderless()">
-        <div class="mx-auto w-full max-w-[1120px]">
-          <router-outlet />
-        </div>
+      <div
+        class="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-2 pb-[29px] lg:pt-6 lg:pb-12"
+        data-testid="content-column"
+        [class.max-lg:pt-0]="mobileHeaderless()"
+      >
+        @if (largeTitleKey(); as key) {
+          <h1 #largeTitle class="text-heading tracking-display mb-4 font-semibold lg:hidden" data-testid="large-title">
+            {{ key | transloco }}
+          </h1>
+        }
+        <router-outlet />
       </div>
     </main>
   </div>
@@ -87,6 +95,7 @@
     @for (destination of destinations; track destination.path) {
       <a ui-tab [active]="isActive(destination.path)" [routerLink]="destination.path">
         <app-shell-destination-icon tabIcon [icon]="destination.icon" [size]="24" />
+        <app-shell-destination-icon tabIconActive [filled]="true" [icon]="destination.icon" [size]="24" />
         {{ destination.labelKey | transloco }}
       </a>
     }
