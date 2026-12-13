@@ -60,6 +60,28 @@ test.describe('accounts', () => {
     await context.close();
   });
 
+  test('keeps the new account button clear of the hero figure on iPhone', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await mockApi(page);
+    await page.goto('/accounts');
+
+    const figure = await page.getByTestId('accounts-total-figure').boundingBox();
+    const button = await page.getByTestId('account-add').boundingBox();
+    if (!figure || !button) {
+      throw new Error('the figure or the button has no bounding box');
+    }
+
+    const intersects =
+      figure.x < button.x + button.width &&
+      button.x < figure.x + figure.width &&
+      figure.y < button.y + button.height &&
+      button.y < figure.y + figure.height;
+    expect(intersects).toBe(false);
+
+    await context.close();
+  });
+
   test('shows the balance date of a savings account instead of a line count, and no empty panel', async ({ page }) => {
     const accounts = new AccountsPageObject(page);
     await accounts.goto();

@@ -54,6 +54,20 @@ describe('AccountListPage total', () => {
     expect(figure.closest('ui-card')).toBeNull();
   });
 
+  it('should label the total above the figure, the count below it', async () => {
+    await renderPage();
+    answer();
+
+    const figure = await screen.findByTestId('accounts-total-figure');
+    const label = screen.getByTestId('accounts-total-label');
+    const summary = screen.getByTestId('accounts-summary');
+
+    expect(label).toHaveTextContent('accounts.total');
+    expect(label).toHaveClass('text-label', 'font-medium');
+    expect(label.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(figure.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('should show a hero skeleton for the total while loading', async () => {
     await renderPage();
 

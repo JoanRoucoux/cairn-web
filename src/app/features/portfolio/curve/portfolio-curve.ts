@@ -55,6 +55,8 @@ export class PortfolioCurve {
   #language = inject(LanguageStore);
   #amountLabels = inject(UI_AMOUNT_LABELS);
 
+  protected readonly showsRangeChange = computed(() => (this.shownRange() ?? this.range()) !== '1d');
+
   protected readonly period = computed(() => periodLabel(this.shownRange() ?? this.range(), this.since()));
 
   protected readonly rangeOptions = computed<SegmentedOption[]>(() => {

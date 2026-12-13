@@ -40,6 +40,18 @@ test.describe('portfolio', () => {
     await expect(page.getByRole('radio', { name: '1D' })).toBeChecked();
   });
 
+  test('shows the range change line on the curve except on the one-day range', async ({ page }) => {
+    const portfolio = new PortfolioPageObject(page);
+    await portfolio.goto();
+    await expect(page.getByRole('radio', { name: '1D' })).toBeChecked();
+    await expect(portfolio.chart).toBeVisible();
+    await expect(page.getByTestId('curve-range-change')).toHaveCount(0);
+
+    await portfolio.pickRange('1M');
+
+    await expect(page.getByTestId('curve-range-change')).toBeVisible();
+  });
+
   test('shows the total, the envelopes and the curve', async ({ page }) => {
     const portfolio = new PortfolioPageObject(page);
     await portfolio.goto();

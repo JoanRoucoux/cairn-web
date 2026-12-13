@@ -76,10 +76,18 @@ describe('PortfolioCurve', () => {
     expect(screen.getByText('Not available')).toHaveClass('sr-only');
   });
 
-  it('should show the range change line for the one-day range too', async () => {
+  it('should hide the range change line on the one-day range, the headline already shows it', async () => {
     await renderCurve({ range: '1d' });
 
-    expect(await screen.findByText('portfolio.curve.period.1d')).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'chart.range.1d' })).toBeChecked();
+    expect(screen.queryByTestId('curve-range-change')).not.toBeInTheDocument();
+    expect(screen.queryByText('portfolio.curve.period.1d')).not.toBeInTheDocument();
+  });
+
+  it('should follow the shown range rather than the picked one', async () => {
+    await renderCurve({ range: '1d', shownRange: '7d' });
+
+    expect(await screen.findByText('portfolio.curve.period.7d')).toBeInTheDocument();
   });
 
   it('should show the range change line for every range beyond one day', async () => {

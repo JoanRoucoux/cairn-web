@@ -60,7 +60,9 @@
 
     @if (priced()) {
       <div class="flex flex-col gap-3">
-        <app-holding-detail-range-change [change]="rangeChange()" [range]="shownRange()" />
+        @if (shownRange() !== '1d') {
+          <app-holding-detail-range-change [change]="rangeChange()" [range]="shownRange()" />
+        }
         <ui-async
           [errorMessage]="'holdings.chartErrorMessage' | transloco"
           [errorTitle]="'holdings.chartErrorTitle' | transloco"

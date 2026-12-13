@@ -120,7 +120,7 @@ describe('HoldingDetailPage figures', () => {
     expect(screen.queryByRole('radio', { name: 'chart.range.1d' })).not.toBeInTheDocument();
   });
 
-  it('labels the 1D change of a line not quoted today as today', async () => {
+  it('hides the range change on 1D, the headline already shows the day change', async () => {
     const user = userEvent.setup();
     await renderPage();
 
@@ -134,10 +134,8 @@ describe('HoldingDetailPage figures', () => {
       ]);
     });
 
-    const change = await screen.findByTestId('range-change');
-
-    expect(change).toHaveTextContent('0.00%');
-    expect(change).toHaveTextContent('holdings.detail.rangeChange.1d');
+    expect(await screen.findByRole('radio', { name: 'chart.range.1d', checked: true })).toBeInTheDocument();
+    expect(screen.queryByTestId('range-change')).not.toBeInTheDocument();
   });
 
   it('draws the area and shows only the date at the cursor', async () => {

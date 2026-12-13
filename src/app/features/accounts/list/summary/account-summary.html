@@ -1,3 +1,10 @@
+<p class="text-label font-medium text-(--muted-foreground)" data-testid="accounts-total-label">
+  @if (shown()) {
+    {{ 'accounts.total' | transloco }}
+  } @else {
+    &nbsp;
+  }
+</p>
 @if (state() === 'loading') {
   <div class="flex h-11 items-center" data-testid="accounts-total-skeleton"><ui-skeleton shape="figure" /></div>
 } @else if (shown()) {
