@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { UiAppBar } from '@joanroucoux/cairn-ui/app-bar';
 import { UiAvatar, UiAvatarLink } from '@joanroucoux/cairn-ui/avatar';
 import { UiIconToggle } from '@joanroucoux/cairn-ui/icon-toggle';
 import { UiNavItem } from '@joanroucoux/cairn-ui/nav-item';
@@ -46,6 +47,7 @@ export const deepestData = (route: ActivatedRoute): ShellRouteData => {
     RouterOutlet,
     ShellDestinationIcon,
     TranslocoPipe,
+    UiAppBar,
     UiAvatar,
     UiAvatarLink,
     UiIconToggle,
@@ -55,7 +57,7 @@ export const deepestData = (route: ActivatedRoute): ShellRouteData => {
     UiToaster,
   ],
   templateUrl: './app-shell.html',
-  host: { class: 'lg:[--sidebar-width:15rem]' },
+  host: { class: 'lg:[--sidebar-width:248px]' },
 })
 export class AppShell {
   protected readonly profilePaths = PROFILE_PATHS;
@@ -89,6 +91,13 @@ export class AppShell {
   protected readonly mobileHeaderless = toSignal(this.#navigationEnd.pipe(map(() => this.#currentMobileHeaderless())), {
     initialValue: this.#currentMobileHeaderless(),
   });
+
+  protected readonly largeTitleKey = computed(() =>
+    this.mobileHeaderless() || this.mobileHeaderHidden() ? undefined : this.headerKey(),
+  );
+
+  private readonly largeTitleRef = viewChild<ElementRef<HTMLElement>>('largeTitle');
+  protected readonly largeTitle = computed(() => this.largeTitleRef()?.nativeElement ?? null);
 
   #currentHeaderKey(): string | undefined {
     return deepestData(this.#route.root).headerKey;

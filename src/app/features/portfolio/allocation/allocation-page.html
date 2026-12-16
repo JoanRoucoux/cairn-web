@@ -1,8 +1,9 @@
 @if (summary(); as summary) {
-  <div class="mb-4 flex flex-col px-1 lg:px-0">
-    <p class="text-label lg:text-body text-(--muted-foreground) lg:leading-[normal]">
-      {{ 'portfolio.allocation.total' | transloco }} <ui-amount currency="EUR" [value]="summary.totalEur" />
-    </p>
+  <div class="mb-4 flex flex-col">
+    <p class="text-label font-medium text-(--muted-foreground)">{{ 'portfolio.allocation.total' | transloco }}</p>
+    <span class="text-hero font-semibold" data-testid="allocation-total-figure">
+      <ui-amount currency="EUR" fraction="subdued" numeric="proportional" [value]="summary.totalEur" />
+    </span>
     @if (excludedTotal(summary); as excluded) {
       <span class="text-caption font-medium text-(--stale)" data-testid="allocation-excluded">
         {{ excluded.key | transloco: excluded | upperFirst }}
@@ -10,17 +11,13 @@
     }
   </div>
 } @else {
-  <div class="mb-4 flex flex-col px-1 lg:px-0" data-testid="allocation-total-pending">
-    <p class="text-label lg:text-body lg:leading-[normal]">
+  <div class="mb-4 flex flex-col" data-testid="allocation-total-pending">
+    <p class="text-label">&nbsp;</p>
+    <div class="text-hero flex h-lh items-center">
       @if (totalShown() === 'loading') {
-        <span class="inline-block w-44 align-middle" data-testid="allocation-total-skeleton"
-          ><ui-skeleton [height]="14"
-        /></span>
-      } @else {
-        &nbsp;
+        <span class="block w-60" data-testid="allocation-total-skeleton"><ui-skeleton shape="figure" /></span>
       }
-    </p>
-    <span aria-hidden="true" class="block h-4.25"></span>
+    </div>
   </div>
 }
 

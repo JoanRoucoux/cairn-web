@@ -29,6 +29,7 @@ const renderCurve = (
     rangeChangeRatio: number | null | undefined;
     reconstructed: boolean;
     since: string | null;
+    formats: ReturnType<typeof chartFormats>;
   }> = {},
 ): ReturnType<typeof render> =>
   render(PortfolioCurve, {
@@ -76,10 +77,18 @@ describe('PortfolioCurve', () => {
     expect(screen.getByText('Not available')).toHaveClass('sr-only');
   });
 
-  it('should show the range change line for the one-day range too', async () => {
+  it('should hide the range change line on the one-day range, the headline already shows it', async () => {
     await renderCurve({ range: '1d' });
 
-    expect(await screen.findByText('portfolio.curve.period.1d')).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'chart.range.1d' })).toBeChecked();
+    expect(screen.queryByTestId('curve-range-change')).not.toBeInTheDocument();
+    expect(screen.queryByText('portfolio.curve.period.1d')).not.toBeInTheDocument();
+  });
+
+  it('should follow the shown range rather than the picked one', async () => {
+    await renderCurve({ range: '1d', shownRange: '7d' });
+
+    expect(await screen.findByText('portfolio.curve.period.7d')).toBeInTheDocument();
   });
 
   it('should show the range change line for every range beyond one day', async () => {
@@ -138,11 +147,24 @@ describe('PortfolioCurve', () => {
     expect(await screen.findByText('portfolio.curve.period.since')).toBeInTheDocument();
   });
 
-  it('should follow each change in the tooltip with the start of the range', async () => {
+  it('should draw the area under the line and show only the date at the cursor', async () => {
     const { fixture } = await renderCurve();
     const chart = fixture.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
 
-    expect(chart.deltaSuffix()).toBe('portfolio.curve.sinceStart');
+    expect(chart.area()).toBe(true);
+    expect(chart.tooltip()).toBe('date');
+  });
+
+  it('should forward the scrubbed point and its release', async () => {
+    const { fixture } = await renderCurve();
+    const chart = fixture.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
+    const seen: (ChartPoint | null)[] = [];
+    fixture.componentInstance.activeChange.subscribe((point: ChartPoint | null) => seen.push(point));
+
+    chart.activeChange.emit(points[0] as ChartPoint);
+    chart.activeChange.emit(null);
+
+    expect(seen).toEqual([points[0], null]);
   });
 
   it('should offer the six ranges', async () => {
@@ -219,5 +241,32 @@ describe('PortfolioCurve', () => {
     await user.click(await screen.findByRole('radio', { name: 'chart.range.7d' }));
 
     expect(changed).toHaveBeenCalledWith('7d');
+  });
+
+  it('should announce the masked delta without any amount digits when amounts are hidden', async () => {
+    const user = userEvent.setup();
+    const { container } = await renderCurve({ formats: chartFormats('en-GB', true, '1m') });
+    const chart = await screen.findByRole('img', { name: /./ });
+
+    chart.focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+
+    const live = container.querySelector('[data-chart-live]');
+
+    expect(live?.textContent).not.toMatch(/\d{3}/);
+    expect(live?.textContent).toContain('portfolio.curve.sinceStart');
+  });
+
+  it('should announce the formatted delta with its suffix when amounts are visible', async () => {
+    const user = userEvent.setup();
+    const { container } = await renderCurve();
+    const chart = await screen.findByRole('img', { name: /./ });
+
+    chart.focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+
+    expect(container.querySelector('[data-chart-live]')?.textContent).toContain(
+      '−€9,070.87 portfolio.curve.sinceStart',
+    );
   });
 });

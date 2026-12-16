@@ -31,8 +31,8 @@
     "summary": "Patrimoine de {{from}} à {{to}}, {{change}} sur la période",
     "error": "La courbe n'a pas pu être chargée",
     "empty": "Pas encore d'historique pour cette période.",
-    "reconstructed": "Courbe reconstruite : la composition actuelle appliquée aux cours passés, pas la valeur mesurée à l'époque.",
     "sinceStart": "depuis le début",
+    "reconstructed": "Courbe reconstruite : la composition actuelle appliquée aux cours passés, pas la valeur mesurée à l'époque.",
     "period": {
       "1d": "aujourd'hui",
       "7d": "sur 7 jours",

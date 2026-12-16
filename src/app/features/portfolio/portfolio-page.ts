@@ -1,8 +1,9 @@
-import { Component, LOCALE_ID, computed, inject } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
 
 import { UiAlert } from '@joanroucoux/cairn-ui/alert';
 import { UI_AMOUNT_MASKED } from '@joanroucoux/cairn-ui/amount';
 import { UiCard } from '@joanroucoux/cairn-ui/card';
+import type { ChartPoint } from '@joanroucoux/cairn-ui/line-chart';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { chartFormats } from '@shared/chart/chart-formats';
@@ -51,6 +52,8 @@ export class PortfolioPage {
   protected readonly range = this.#store.range;
   protected readonly shownRange = this.#store.shownRange;
   protected readonly movers = this.#store.movers;
+
+  protected readonly activePoint = signal<ChartPoint | null>(null);
 
   protected readonly isEmpty = computed(() => this.totalState() === 'empty');
 

@@ -1,11 +1,24 @@
+<p class="text-label font-medium text-(--muted-foreground)" data-testid="accounts-total-label">
+  {{ 'accounts.total' | transloco }}
+</p>
+@if (state() === 'loading') {
+  <div class="text-hero flex h-lh items-center" data-testid="accounts-total-skeleton">
+    <ui-skeleton shape="figure" />
+  </div>
+} @else if (shown()) {
+  <span class="text-hero font-semibold" data-testid="accounts-total-figure">
+    <ui-amount currency="EUR" fraction="subdued" numeric="proportional" [value]="totalEur()" />
+  </span>
+}
 <p class="text-label lg:text-body text-(--muted-foreground) tabular-nums lg:min-h-6" data-testid="accounts-summary">
   @if (state() === 'loading') {
     <span class="block w-32 pt-1" data-testid="accounts-summary-skeleton"><ui-skeleton [height]="14" /></span>
   } @else if (shown()) {
     {{ pluralKey('accounts.summary', count()) | transloco: { count: count() } }}
-    &middot; <ui-amount currency="EUR" [value]="totalEur()" />
     @if (excluded(); as total) {
-      <span class="max-lg:hidden" data-testid="accounts-summary-excluded"> {{ total.key | transloco: total }}</span>
+      <span class="max-lg:hidden" data-testid="accounts-summary-excluded">
+        &middot; {{ total.key | transloco: total }}</span
+      >
     }
   }
 </p>

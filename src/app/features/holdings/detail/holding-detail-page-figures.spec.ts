@@ -53,9 +53,7 @@ describe('HoldingDetailPage figures', () => {
           langs: {
             en: {},
             fr: {},
-            'holdings/en': {
-              detail: { tooltip: '{{value}} / {{price}}' },
-            },
+            'holdings/en': {},
             'holdings/fr': {},
           },
         }),
@@ -122,7 +120,7 @@ describe('HoldingDetailPage figures', () => {
     expect(screen.queryByRole('radio', { name: 'chart.range.1d' })).not.toBeInTheDocument();
   });
 
-  it('labels the 1D change of a line not quoted today as today', async () => {
+  it('hides the range change on 1D, the headline already shows the day change', async () => {
     const user = userEvent.setup();
     await renderPage();
 
@@ -136,19 +134,53 @@ describe('HoldingDetailPage figures', () => {
       ]);
     });
 
-    const change = await screen.findByTestId('range-change');
-
-    expect(change).toHaveTextContent('0.00%');
-    expect(change).toHaveTextContent('holdings.detail.rangeChange.1d');
+    expect(await screen.findByRole('radio', { name: 'chart.range.1d', checked: true })).toBeInTheDocument();
+    expect(screen.queryByTestId('range-change')).not.toBeInTheDocument();
   });
 
-  it('gives the chart tooltip the value and the unit price', async () => {
-    const page = await renderPage();
-    const tooltip = (
-      page as unknown as { tooltipFormat: () => (point: { t: number; v: number }) => string }
-    ).tooltipFormat();
+  it('draws the area and shows only the date at the cursor', async () => {
+    await renderPage();
+    const chart = rendered.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
 
-    expect(tooltip({ t: 0, v: 300 })).toBe('€300.00 / €30.00');
+    expect(chart.area()).toBe(true);
+    expect(chart.tooltip()).toBe('date');
+  });
+
+  it('keeps the chart live region to the value and the date, without a raw delta', async () => {
+    await renderPage(holding, [
+      { asOf: '2026-08-21', price: 30 },
+      { asOf: '2026-09-21', price: 33 },
+    ]);
+    await screen.findByTestId('range-change');
+    const chart = rendered.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
+
+    expect(chart.tooltipDelta()).toBe(false);
+  });
+
+  it('puts the figures and the chart on the ground, outside any card', async () => {
+    await renderPage();
+
+    expect((await screen.findByTestId('holding-figure')).closest('ui-card')).toBeNull();
+    expect(rendered.debugElement.query(By.directive(UiLineChart)).nativeElement.closest('ui-card')).toBeNull();
+  });
+
+  it('shows the scrubbed value in the headline and restores the live one on release', async () => {
+    await renderPage(holding, [
+      { asOf: '2026-08-21', price: 30 },
+      { asOf: '2026-09-21', price: 33 },
+    ]);
+    await screen.findByTestId('range-change');
+    const chart = rendered.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
+
+    chart.activeChange.emit({ t: Date.UTC(2026, 8, 1), v: 360 });
+
+    await vi.waitFor(() => expect(screen.getByTestId('holding-figure')).toHaveTextContent('€360.00'));
+    expect(screen.getByTestId('holding-scrub-change')).toHaveTextContent('+€60.00');
+
+    chart.activeChange.emit(null);
+
+    await vi.waitFor(() => expect(screen.getByTestId('holding-figure')).toHaveTextContent('€330.00'));
+    expect(screen.queryByTestId('holding-scrub-change')).not.toBeInTheDocument();
   });
 
   it('summarises the change of the value over the range above the chart', async () => {

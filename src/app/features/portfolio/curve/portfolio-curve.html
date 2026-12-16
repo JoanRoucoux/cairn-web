@@ -24,22 +24,27 @@
   <div
     class="grid h-full gap-3 [grid-template-areas:'header'_'chart'_'segmented'] max-lg:grid-rows-[auto_1fr_auto] lg:grid-cols-[1fr_300px] lg:grid-rows-[auto_1fr] lg:items-center lg:gap-4 lg:[grid-template-areas:'header_segmented'_'chart_chart']"
   >
-    <div class="text-label lg:text-body flex flex-wrap items-baseline gap-1.5 [grid-area:header]">
-      @if (shown() === 'loading' && !chartReloading()) {
-        <div class="w-50" data-testid="curve-range-loading"><ui-skeleton [height]="14" /></div>
-      } @else if (shown() !== null && shown() !== 'error') {
-        @if (rangeChangeEur() !== undefined) {
-          <ui-delta size="inherit" [unknownLabel]="'portfolio.unknown' | transloco" [value]="rangeChangeEur()">
-            <ui-amount currency="EUR" signed whenMasked="hide" [value]="rangeChangeEur()" />
-            <app-amount-separator />
-            {{ rangeChangeRatio() | ratio: { signed: true, decimals: 2 } }}
-          </ui-delta>
-        } @else {
-          <span class="text-(--subtle-foreground)"><ui-amount-text text="—" /></span>
+    @if (showsRangeChange()) {
+      <div
+        class="text-label lg:text-body flex flex-wrap items-baseline gap-1.5 [grid-area:header]"
+        data-testid="curve-range-change"
+      >
+        @if (shown() === 'loading' && !chartReloading()) {
+          <div class="w-50" data-testid="curve-range-loading"><ui-skeleton [height]="14" /></div>
+        } @else if (shown() !== null && shown() !== 'error') {
+          @if (rangeChangeEur() !== undefined) {
+            <ui-delta size="inherit" [unknownLabel]="'portfolio.unknown' | transloco" [value]="rangeChangeEur()">
+              <ui-amount currency="EUR" signed whenMasked="hide" [value]="rangeChangeEur()" />
+              <app-amount-separator />
+              {{ rangeChangeRatio() | ratio: { signed: true, decimals: 2 } }}
+            </ui-delta>
+          } @else {
+            <span class="text-(--subtle-foreground)"><ui-amount-text text="—" /></span>
+          }
+          <span class="text-(--muted-foreground)">{{ period().key | transloco: period().params }}</span>
         }
-        <span class="text-(--muted-foreground)">{{ period().key | transloco: period().params }}</span>
-      }
-    </div>
+      </div>
+    }
 
     <ui-segmented
       class="[grid-area:segmented]"
@@ -66,9 +71,10 @@
 
         <div class="flex min-h-[205px] flex-1 flex-col lg:min-h-79">
           <ui-line-chart
+            area
             axisGap="auto"
             class="block flex-1"
-            tooltip="auto"
+            tooltip="date"
             [axisFormat]="formats().axis"
             [deltaFormat]="formats().delta"
             [deltaSuffix]="'portfolio.curve.sinceStart' | transloco"
@@ -80,6 +86,7 @@
             [timeFormat]="formats().time"
             [valueColumnLabel]="'chart.value' | transloco"
             [valueFormat]="formats().value"
+            (activeChange)="activeChange.emit($event)"
           />
         </div>
 

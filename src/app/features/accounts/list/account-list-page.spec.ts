@@ -130,7 +130,7 @@ describe('AccountListPage', () => {
     const summary = await screen.findByTestId('accounts-summary');
 
     expect(summary).toHaveTextContent('accounts.summary_other');
-    expect(summary).toHaveTextContent(/1[^0-9]500,00/);
+    expect(summary).not.toHaveTextContent(/1[^0-9]500,00/);
   });
 
   it('should list the accounts by value, largest first, with their share of the total', async () => {

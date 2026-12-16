@@ -34,6 +34,7 @@
     "refused_other": "Ce compte détient encore {{count}} lignes. Vendez-les ou supprimez-les d'abord.",
     "error": "Ce compte n'a pas pu être supprimé."
   },
+  "total": "Total",
   "summary_one": "{{count}} compte",
   "summary_other": "{{count}} comptes",
   "columns": {

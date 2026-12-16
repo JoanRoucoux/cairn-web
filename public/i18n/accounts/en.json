@@ -34,6 +34,7 @@
     "refused_other": "This account still holds {{count}} holdings. Sell or delete them first.",
     "error": "This account could not be deleted."
   },
+  "total": "Total",
   "summary_one": "{{count}} account",
   "summary_other": "{{count}} accounts",
   "columns": {

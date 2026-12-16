@@ -49,10 +49,13 @@ export class PortfolioCurve {
   readonly since = input<string | null>(null);
   readonly retry = output<void>();
   readonly rangeChange = output<ChartRange>();
+  readonly activeChange = output<ChartPoint | null>();
 
   #transloco = inject(TranslocoService);
   #language = inject(LanguageStore);
   #amountLabels = inject(UI_AMOUNT_LABELS);
+
+  protected readonly showsRangeChange = computed(() => (this.shownRange() ?? this.range()) !== '1d');
 
   protected readonly period = computed(() => periodLabel(this.shownRange() ?? this.range(), this.since()));
 

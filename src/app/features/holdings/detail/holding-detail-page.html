@@ -40,63 +40,71 @@
     </button>
   </ui-menu>
 
-  <ui-card class="lg:contents" surface="max-lg">
-    <div class="flex flex-col gap-5 lg:contents">
-      <app-holding-detail-figures [holding]="holding" [uiHighlight]="flash()" />
+  <div class="flex flex-col gap-5 lg:contents">
+    <app-holding-detail-figures
+      [activePoint]="activePoint()"
+      [formats]="chart()"
+      [holding]="holding"
+      [points]="points()"
+      [uiHighlight]="flash()"
+    />
 
-      @if (!isCash()) {
-        <app-holding-detail-actions
-          [foreign]="foreignCurrency() !== undefined"
-          [menu]="menu"
-          (buy)="buyOpen.set(true)"
-          (sell)="sellOpen.set(true)"
-        />
-      }
+    @if (!isCash()) {
+      <app-holding-detail-actions
+        [foreign]="foreignCurrency() !== undefined"
+        [menu]="menu"
+        (buy)="buyOpen.set(true)"
+        (sell)="sellOpen.set(true)"
+      />
+    }
 
-      @if (priced()) {
-        <div class="flex flex-col gap-3">
+    @if (priced()) {
+      <div class="flex flex-col gap-3">
+        @if (shownRange() !== '1d') {
           <app-holding-detail-range-change [change]="rangeChange()" [range]="shownRange()" />
-          <ui-async
-            [errorMessage]="'holdings.chartErrorMessage' | transloco"
-            [errorTitle]="'holdings.chartErrorTitle' | transloco"
-            [retryLabel]="'holdings.retry' | transloco"
-            [state]="chartState()"
-            (retry)="retryQuotes()"
-          >
-            <div class="h-[179px] lg:h-[169px]">
-              <ui-line-chart
-                axisTicks="3"
-                [axisFormat]="chart().axis"
-                [deltaFormat]="chart().delta"
-                [label]="'holdings.chartLabel' | transloco"
-                [points]="points()"
-                [rangeKey]="shownRange()"
-                [startLabel]="startLabel()"
-                [timeColumnLabel]="'chart.time' | transloco"
-                [timeFormat]="chart().time"
-                [tooltipDelta]="false"
-                [tooltipFormat]="tooltipFormat()"
-                [valueColumnLabel]="'chart.value' | transloco"
-                [valueFormat]="chart().value"
-              />
-            </div>
-          </ui-async>
-          <ui-segmented
-            class="block w-full"
-            size="sm"
-            [label]="'chart.rangeLabel' | transloco"
-            [options]="rangeOptions()"
-            [value]="range()"
-            (valueChange)="setRange($event)"
-          />
-        </div>
-      } @else {
-        <p class="text-label text-(--muted-foreground)" data-testid="no-quote-yet">
-          {{ noQuoteKey() | transloco: { currency: foreignCurrency() } }}
-        </p>
-      }
-    </div>
-  </ui-card>
+        }
+        <ui-async
+          [errorMessage]="'holdings.chartErrorMessage' | transloco"
+          [errorTitle]="'holdings.chartErrorTitle' | transloco"
+          [retryLabel]="'holdings.retry' | transloco"
+          [state]="chartState()"
+          (retry)="retryQuotes()"
+        >
+          <div class="h-[179px] lg:h-[169px]">
+            <ui-line-chart
+              area
+              axisTicks="3"
+              tooltip="date"
+              [axisFormat]="chart().axis"
+              [deltaFormat]="chart().delta"
+              [label]="'holdings.chartLabel' | transloco"
+              [points]="points()"
+              [rangeKey]="shownRange()"
+              [startLabel]="startLabel()"
+              [timeColumnLabel]="'chart.time' | transloco"
+              [timeFormat]="chart().time"
+              [tooltipDelta]="false"
+              [valueColumnLabel]="'chart.value' | transloco"
+              [valueFormat]="chart().value"
+              (activeChange)="activePoint.set($event)"
+            />
+          </div>
+        </ui-async>
+        <ui-segmented
+          class="block w-full"
+          size="sm"
+          [label]="'chart.rangeLabel' | transloco"
+          [options]="rangeOptions()"
+          [value]="range()"
+          (valueChange)="setRange($event)"
+        />
+      </div>
+    } @else {
+      <p class="text-label text-(--muted-foreground)" data-testid="no-quote-yet">
+        {{ noQuoteKey() | transloco: { currency: foreignCurrency() } }}
+      </p>
+    }
+  </div>
 
   <app-holding-detail-facts [flash]="flash()" [holding]="holding" [priceSourceLabel]="priceSourceLabel()" />
   @if (holding.description || holding.externalUrl) {
@@ -125,7 +133,7 @@
   </ui-drawer>
 } @else {
   <article
-    class="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-(--tab-bar-height) z-30 overflow-y-auto bg-(--background) px-4"
+    class="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-(--tab-bar-height) z-30 overflow-y-auto bg-(--ambient-base) px-4"
     [class.pb-[calc(var(--action-bar-height,0px)+1rem)]]="holding()"
   >
     @if (holding(); as holding) {

@@ -68,7 +68,7 @@ describe('AppShell', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
   });
 
-  describe('glass', () => {
+  describe('floating glass', () => {
     it('should paint the ambient ground on the shell root', async () => {
       await renderShell();
       await settleSession();
@@ -76,22 +76,38 @@ describe('AppShell', () => {
       expect(screen.getByTestId('shell-root')).toHaveClass('bg-ambient');
     });
 
-    it('should float the sidebar as inset regular glass', async () => {
+    it('should fix the sidebar flush to the left edge as a rail', async () => {
       await renderShell();
       await settleSession();
       const sidebar = screen.getAllByRole('navigation', { name: 'shell.primary' }).at(0)?.closest('aside');
 
-      expect(sidebar).toHaveClass('glass-regular', 'rounded-float', 'lg:fixed', 'lg:top-3', 'lg:bottom-3', 'lg:left-3');
-      expect(sidebar?.className).not.toContain('hairline');
+      expect(sidebar).toHaveClass(
+        'surface-rail',
+        'hidden',
+        'lg:fixed',
+        'lg:inset-y-0',
+        'lg:left-0',
+        'lg:flex',
+        'w-(--sidebar-width)',
+      );
+      expect(sidebar?.className).not.toMatch(/glass|rounded|lg:top-3|lg:left-3/);
     });
 
-    it('should float the header as sticky regular glass on desktop', async () => {
+    it('should render the header as an app bar', async () => {
       await renderShell();
       await settleSession();
       const header = screen.getByRole('banner');
 
-      expect(header).toHaveClass('lg:glass-regular', 'lg:rounded-float', 'lg:sticky', 'lg:top-3');
-      expect(header.className).not.toContain('hairline');
+      expect(header).toHaveAttribute('ui-app-bar');
+      expect(header.className).not.toContain('glass');
+    });
+
+    it('should keep the app bar row and the content column on the same width limit', async () => {
+      await renderShell();
+      await settleSession();
+
+      expect(screen.getByTestId('app-bar-row').parentElement).toHaveClass('max-w-(--content-max)');
+      expect(screen.getByTestId('content-column')).toHaveClass('max-w-(--content-max)');
     });
 
     it('should leave the tab bar to position itself', async () => {
@@ -101,6 +117,52 @@ describe('AppShell', () => {
 
       expect(tabBar).toHaveClass('lg:hidden');
       expect(tabBar).not.toHaveClass('fixed', 'inset-x-0', 'bottom-0');
+    });
+
+    it('should project a filled active icon into every nav item and every tab', async () => {
+      const { container } = await renderShell();
+      await settleSession();
+
+      expect(container.querySelectorAll('a[ui-nav-item] [data-nav-icon-active] svg[data-filled]')).toHaveLength(4);
+      expect(container.querySelectorAll('a[ui-tab] [data-tab-icon-active] svg[data-filled]')).toHaveLength(4);
+      expect(container.querySelectorAll('a[ui-nav-item] [data-nav-icon] svg:not([data-filled])')).toHaveLength(4);
+    });
+  });
+
+  describe('titles', () => {
+    it('should put the page heading in the desktop row and a large title in the content', async () => {
+      await renderShell([{ path: '', component: StubPage, data: { headerKey: 'shell.portfolio' } }]);
+      await settleSession();
+
+      const headings = await screen.findAllByRole('heading', { level: 1, name: 'shell.portfolio' });
+      const desktop = screen.getByTestId('app-bar-row').querySelector('h1');
+      const large = screen.getByTestId('large-title');
+
+      expect(headings).toHaveLength(2);
+      expect(desktop).toHaveClass('max-lg:hidden', 'text-[1.625rem]', 'leading-8', 'font-semibold');
+      expect(large.tagName).toBe('H1');
+      expect(large).toHaveClass('lg:hidden', 'text-heading', 'font-semibold', 'tracking-display');
+      expect(screen.getByRole('main')).toContainElement(large);
+    });
+
+    it('should hand the compact title the same text as the large title', async () => {
+      const { container } = await renderShell([
+        { path: '', component: StubPage, data: { headerKey: 'shell.portfolio' } },
+      ]);
+      await settleSession();
+
+      await screen.findByTestId('large-title');
+      await vi.waitFor(() =>
+        expect(container.querySelector('[data-app-bar-title]')).toHaveTextContent('shell.portfolio'),
+      );
+    });
+
+    it('should render no large title for a route without a headerKey', async () => {
+      await renderShell([{ path: '', component: StubPage }]);
+      await settleSession();
+
+      expect(screen.queryByTestId('large-title')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
   });
 
@@ -213,7 +275,7 @@ describe('AppShell', () => {
     await renderShell([{ path: '', component: StubPage, data: { headerKey: 'shell.portfolio' } }]);
     await settleSession();
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('heading', { level: 1, name: 'shell.portfolio' })).not.toHaveLength(0);
   });
 
   it('should show no header title for a route without a headerKey', async () => {
@@ -223,53 +285,46 @@ describe('AppShell', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  it('should drop the header and the top padding on mobile for a route flagged mobileHeaderless', async () => {
+  it('should drop the app bar, the large title and the top padding on mobile for a route flagged mobileHeaderless', async () => {
     await renderShell([
       { path: '', component: StubPage, data: { headerKey: 'shell.portfolio', mobileHeaderless: true } },
     ]);
     await settleSession();
 
-    await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' });
+    await screen.findAllByRole('heading', { level: 1, name: 'shell.portfolio' });
 
     expect(screen.getByRole('banner')).toHaveClass('max-lg:hidden');
+    expect(screen.queryByTestId('large-title')).not.toBeInTheDocument();
     expect(screen.getByRole('main').firstElementChild).toHaveClass('max-lg:pt-0');
   });
 
-  it('should keep the header and a headerless page below the iPhone status bar', async () => {
+  it('should keep a headerless page below the iPhone status bar', async () => {
     await renderShell([
       { path: '', component: StubPage, data: { headerKey: 'shell.portfolio', mobileHeaderless: true } },
     ]);
     await settleSession();
 
-    await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' });
+    await screen.findAllByRole('heading', { level: 1, name: 'shell.portfolio' });
 
-    expect(screen.getByRole('banner').parentElement!.parentElement).toHaveClass('pt-[env(safe-area-inset-top)]');
+    expect(screen.getByTestId('shell-root')).toHaveClass('pt-[env(safe-area-inset-top)]');
   });
 
-  it('should hide the header title on mobile for a route flagged mobileHeaderHidden', async () => {
+  it('should render no large title on mobile for a route flagged mobileHeaderHidden', async () => {
     await renderShell([
       { path: '', component: StubPage, data: { headerKey: 'shell.portfolio', mobileHeaderHidden: true } },
     ]);
     await settleSession();
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' })).toHaveClass('max-lg:hidden');
+    expect(await screen.findAllByRole('heading', { level: 1, name: 'shell.portfolio' })).toHaveLength(1);
+    expect(screen.queryByTestId('large-title')).not.toBeInTheDocument();
   });
 
-  it('should keep the header on mobile without the flag', async () => {
-    const { container } = await renderShell([
-      { path: '', component: StubPage, data: { headerKey: 'shell.portfolio' } },
-    ]);
-    await settleSession();
-
-    await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' });
-    expect(container.querySelector('header')).not.toHaveClass('max-lg:hidden');
-  });
-
-  it('should keep the header title visible on mobile without the flag', async () => {
+  it('should keep the app bar and the large title on mobile without the flag', async () => {
     await renderShell([{ path: '', component: StubPage, data: { headerKey: 'shell.portfolio' } }]);
     await settleSession();
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'shell.portfolio' })).not.toHaveClass('max-lg:hidden');
+    expect(await screen.findByTestId('large-title')).toBeInTheDocument();
+    expect(screen.getByRole('banner')).not.toHaveClass('max-lg:hidden');
   });
 
   it('should show the confirmation message of a data change', async () => {

@@ -92,7 +92,6 @@
     "error": "This holding could not be deleted."
   },
   "detail": {
-    "tooltip": "{{value}} · price {{price}}",
     "back": "Holdings",
     "close": "Close the detail",
     "menu": "More actions",
@@ -106,7 +105,6 @@
     "quoteAt": "Price of {{date}} at {{time}}",
     "quoteOn": "Price of {{date}}",
     "rangeChange": {
-      "1d": "today",
       "7d": "over 7 days",
       "1m": "over 1 month",
       "1y": "over 1 year",

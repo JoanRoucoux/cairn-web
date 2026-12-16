@@ -40,6 +40,18 @@ test.describe('portfolio', () => {
     await expect(page.getByRole('radio', { name: '1D' })).toBeChecked();
   });
 
+  test('shows the range change line on the curve except on the one-day range', async ({ page }) => {
+    const portfolio = new PortfolioPageObject(page);
+    await portfolio.goto();
+    await expect(page.getByRole('radio', { name: '1D' })).toBeChecked();
+    await expect(portfolio.chart).toBeVisible();
+    await expect(page.getByTestId('curve-range-change')).toHaveCount(0);
+
+    await portfolio.pickRange('1M');
+
+    await expect(page.getByTestId('curve-range-change')).toBeVisible();
+  });
+
   test('shows the total, the envelopes and the curve', async ({ page }) => {
     const portfolio = new PortfolioPageObject(page);
     await portfolio.goto();
@@ -90,7 +102,7 @@ test.describe('portfolio', () => {
     });
   }
 
-  test('shows a tooltip on the curve when hovering it', async ({ page }) => {
+  test('scrubs the curve into the headline when hovering it, and restores it on leave', async ({ page }) => {
     const portfolio = new PortfolioPageObject(page);
     await portfolio.goto();
     await expect(portfolio.chart).toBeVisible();
@@ -100,13 +112,20 @@ test.describe('portfolio', () => {
       throw new Error('the chart has no bounding box');
     }
 
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const live = await portfolio.totalFigure.textContent();
+    await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
 
-    await expect(portfolio.tooltip).toBeVisible();
-    await expect(portfolio.tooltip).toContainText('since the beginning');
+    await expect(portfolio.cursorDate).toBeVisible();
+    await expect(portfolio.scrubChange).toBeVisible();
+    await expect(portfolio.totalFigure).not.toHaveText(live as string);
+
+    await page.mouse.move(box.x - 40, box.y - 40);
+
+    await expect(portfolio.scrubChange).toHaveCount(0);
+    await expect(portfolio.totalFigure).toHaveText(live as string);
   });
 
-  test('shows a tooltip on the curve when it has keyboard focus', async ({ page }) => {
+  test('scrubs the curve into the headline when it has keyboard focus', async ({ page }) => {
     const portfolio = new PortfolioPageObject(page);
     await portfolio.goto();
     await expect(portfolio.chart).toBeVisible();
@@ -114,11 +133,11 @@ test.describe('portfolio', () => {
     await portfolio.chart.focus();
     await page.keyboard.press('ArrowRight');
 
-    await expect(portfolio.tooltip).toBeVisible();
+    await expect(portfolio.scrubChange).toBeVisible();
 
     await page.keyboard.press('Escape');
 
-    await expect(portfolio.tooltip).not.toBeVisible();
+    await expect(portfolio.scrubChange).toHaveCount(0);
   });
 
   test('links a mover to its holding detail', async ({ page }) => {
@@ -134,6 +153,20 @@ test.describe('portfolio', () => {
 
     await expect(page).toHaveURL(href as string);
   });
+
+  for (const width of [1024, 1280, 1440]) {
+    test(`keeps the first mover readable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const portfolio = new PortfolioPageObject(page);
+      await portfolio.goto();
+
+      const link = portfolio.moversTable.getByRole('row').nth(1).getByRole('link').first();
+      await expect(link).toBeVisible();
+
+      const cell = await link.locator('xpath=ancestor::td').boundingBox();
+      expect(cell?.width ?? 0).toBeGreaterThanOrEqual(120);
+    });
+  }
 
   test('shows only the movers block in error when /api/holdings fails, and recovers on retry', async ({ page }) => {
     let fail = true;
@@ -200,8 +233,11 @@ test.describe('portfolio', () => {
       throw new Error('the chart has no bounding box');
     }
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(portfolio.tooltip).toBeVisible();
-    expect(await portfolio.tooltip.innerText()).not.toMatch(noAmountDigits);
+    await expect(portfolio.scrubChange).toBeVisible();
+    expect(await portfolio.totalFigure.innerText()).not.toMatch(noAmountDigits);
+    expect(await portfolio.scrubChange.innerText()).not.toMatch(noAmountDigits);
+
+    expect(await page.locator('[data-chart-live]').innerText()).not.toMatch(/\d{3}/);
 
     const table = portfolio.chart.locator('xpath=following-sibling::div/table');
     expect(await table.innerText()).not.toMatch(noAmountDigits);
