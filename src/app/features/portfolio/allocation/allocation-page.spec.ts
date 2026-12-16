@@ -306,7 +306,10 @@ describe('AllocationPage', () => {
     });
     httpTesting = TestBed.inject(HttpTestingController);
 
-    expect(await screen.findByTestId('allocation-total-skeleton')).toBeInTheDocument();
+    const skeleton = await screen.findByTestId('allocation-total-skeleton');
+
+    expect(skeleton).toBeInTheDocument();
+    expect(skeleton.parentElement).toHaveClass('text-hero', 'h-lh');
 
     answer(CLASSES, classesBody);
     answer(ACCOUNTS, accountsBody);

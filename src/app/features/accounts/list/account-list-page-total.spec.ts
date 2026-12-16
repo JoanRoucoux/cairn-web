@@ -76,4 +76,12 @@ describe('AccountListPage total', () => {
 
     answer();
   });
+
+  it('should reserve the hero line height for the figure skeleton', async () => {
+    await renderPage();
+
+    expect(await screen.findByTestId('accounts-total-skeleton')).toHaveClass('text-hero', 'h-lh');
+
+    answer();
+  });
 });

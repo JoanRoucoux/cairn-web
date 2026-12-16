@@ -13,7 +13,7 @@ import { UpperFirstPipe } from '@shared/format/upper-first-pipe';
   selector: 'app-account-summary',
   imports: [TranslocoPipe, UiAmount, UiSkeleton, UpperFirstPipe],
   templateUrl: './account-summary.html',
-  host: { class: 'flex w-full min-w-0 flex-col pl-1 lg:w-auto lg:flex-1 lg:pl-0' },
+  host: { class: 'flex w-full min-w-0 flex-col lg:w-auto lg:flex-1' },
 })
 export class AccountSummary {
   readonly state = input.required<AsyncState | null>();

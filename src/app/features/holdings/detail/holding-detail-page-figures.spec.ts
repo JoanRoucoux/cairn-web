@@ -146,6 +146,17 @@ describe('HoldingDetailPage figures', () => {
     expect(chart.tooltip()).toBe('date');
   });
 
+  it('keeps the chart live region to the value and the date, without a raw delta', async () => {
+    await renderPage(holding, [
+      { asOf: '2026-08-21', price: 30 },
+      { asOf: '2026-09-21', price: 33 },
+    ]);
+    await screen.findByTestId('range-change');
+    const chart = rendered.debugElement.query(By.directive(UiLineChart)).componentInstance as UiLineChart;
+
+    expect(chart.tooltipDelta()).toBe(false);
+  });
+
   it('puts the figures and the chart on the ground, outside any card', async () => {
     await renderPage();
 

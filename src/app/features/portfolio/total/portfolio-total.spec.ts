@@ -34,6 +34,7 @@ describe('PortfolioTotal', () => {
     portfolio?: PortfolioResponse;
     masked?: boolean;
     activePoint?: ChartPoint | null;
+    points?: ChartPoint[];
   }): Promise<RenderResult<PortfolioTotal>> => {
     return render(PortfolioTotal, {
       imports: [getTranslocoTestingModule()],
@@ -41,7 +42,7 @@ describe('PortfolioTotal', () => {
         state: inputs.state ?? 'ready',
         portfolio: inputs.portfolio,
         activePoint: inputs.activePoint ?? null,
-        points,
+        points: inputs.points ?? points,
         formats: chartFormats('fr-FR', inputs.masked ?? false, '1m'),
       },
       providers: [
@@ -218,5 +219,30 @@ describe('PortfolioTotal', () => {
     expect(figure).toHaveClass('text-hero');
     expect(figure.querySelector('ui-amount')).toHaveTextContent('152 318,64 €');
     expect(figure.querySelectorAll('ui-amount span').length).toBeGreaterThan(1);
+  });
+
+  it('should drop the ratio and its separator when the range starts at zero', async () => {
+    await renderComponent({
+      portfolio,
+      activePoint: { t: Date.UTC(2026, 8, 10), v: 50 },
+      points: [
+        { t: Date.UTC(2026, 7, 25), v: 0 },
+        { t: Date.UTC(2026, 8, 25), v: 100 },
+      ],
+    });
+
+    const change = await screen.findByTestId('total-scrub-change');
+
+    expect(change).toHaveTextContent('+50,00 €');
+    expect(change).not.toHaveTextContent('%');
+    expect(change).not.toHaveTextContent('·');
+  });
+
+  it('should reserve the hero line height for the figure skeleton', async () => {
+    await renderComponent({ state: 'loading' });
+
+    const wrapper = (await screen.findByTestId('total-loading')).firstElementChild;
+
+    expect(wrapper).toHaveClass('text-hero', 'h-lh');
   });
 });

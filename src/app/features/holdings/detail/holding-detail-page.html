@@ -83,6 +83,7 @@
               [startLabel]="startLabel()"
               [timeColumnLabel]="'chart.time' | transloco"
               [timeFormat]="chart().time"
+              [tooltipDelta]="false"
               [valueColumnLabel]="'chart.value' | transloco"
               [valueFormat]="chart().value"
               (activeChange)="activePoint.set($event)"
@@ -132,7 +133,7 @@
   </ui-drawer>
 } @else {
   <article
-    class="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-(--tab-bar-height) z-30 overflow-y-auto bg-(--background) px-4"
+    class="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-(--tab-bar-height) z-30 overflow-y-auto bg-(--ambient-base) px-4"
     [class.pb-[calc(var(--action-bar-height,0px)+1rem)]]="holding()"
   >
     @if (holding(); as holding) {

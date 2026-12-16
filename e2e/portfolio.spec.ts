@@ -237,6 +237,8 @@ test.describe('portfolio', () => {
     expect(await portfolio.totalFigure.innerText()).not.toMatch(noAmountDigits);
     expect(await portfolio.scrubChange.innerText()).not.toMatch(noAmountDigits);
 
+    expect(await page.locator('[data-chart-live]').innerText()).not.toMatch(/\d{3}/);
+
     const table = portfolio.chart.locator('xpath=following-sibling::div/table');
     expect(await table.innerText()).not.toMatch(noAmountDigits);
 

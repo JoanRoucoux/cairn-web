@@ -1,12 +1,10 @@
 <p class="text-label font-medium text-(--muted-foreground)" data-testid="accounts-total-label">
-  @if (shown()) {
-    {{ 'accounts.total' | transloco }}
-  } @else {
-    &nbsp;
-  }
+  {{ 'accounts.total' | transloco }}
 </p>
 @if (state() === 'loading') {
-  <div class="flex h-11 items-center" data-testid="accounts-total-skeleton"><ui-skeleton shape="figure" /></div>
+  <div class="text-hero flex h-lh items-center" data-testid="accounts-total-skeleton">
+    <ui-skeleton shape="figure" />
+  </div>
 } @else if (shown()) {
   <span class="text-hero font-semibold" data-testid="accounts-total-figure">
     <ui-amount currency="EUR" fraction="subdued" numeric="proportional" [value]="totalEur()" />

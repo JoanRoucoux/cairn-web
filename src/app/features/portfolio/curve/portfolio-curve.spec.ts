@@ -29,6 +29,7 @@ const renderCurve = (
     rangeChangeRatio: number | null | undefined;
     reconstructed: boolean;
     since: string | null;
+    formats: ReturnType<typeof chartFormats>;
   }> = {},
 ): ReturnType<typeof render> =>
   render(PortfolioCurve, {
@@ -240,5 +241,32 @@ describe('PortfolioCurve', () => {
     await user.click(await screen.findByRole('radio', { name: 'chart.range.7d' }));
 
     expect(changed).toHaveBeenCalledWith('7d');
+  });
+
+  it('should announce the masked delta without any amount digits when amounts are hidden', async () => {
+    const user = userEvent.setup();
+    const { container } = await renderCurve({ formats: chartFormats('en-GB', true, '1m') });
+    const chart = await screen.findByRole('img', { name: /./ });
+
+    chart.focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+
+    const live = container.querySelector('[data-chart-live]');
+
+    expect(live?.textContent).not.toMatch(/\d{3}/);
+    expect(live?.textContent).toContain('portfolio.curve.sinceStart');
+  });
+
+  it('should announce the formatted delta with its suffix when amounts are visible', async () => {
+    const user = userEvent.setup();
+    const { container } = await renderCurve();
+    const chart = await screen.findByRole('img', { name: /./ });
+
+    chart.focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+
+    expect(container.querySelector('[data-chart-live]')?.textContent).toContain(
+      '−€9,070.87 portfolio.curve.sinceStart',
+    );
   });
 });

@@ -76,6 +76,8 @@
             class="block flex-1"
             tooltip="date"
             [axisFormat]="formats().axis"
+            [deltaFormat]="formats().delta"
+            [deltaSuffix]="'portfolio.curve.sinceStart' | transloco"
             [label]="chartLabelKey() | transloco: chartLabelParams()"
             [points]="points()"
             [rangeKey]="shownRange() ?? range()"

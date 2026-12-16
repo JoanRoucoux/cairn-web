@@ -29,10 +29,11 @@ describe('HoldingDetailFigures', () => {
   const renderFigures = async (
     masked: boolean,
     activePoint: ChartPoint | null = null,
+    range: ChartPoint[] = points,
   ): Promise<RenderResult<HoldingDetailFigures>> =>
     render(HoldingDetailFigures, {
       imports: [getTranslocoTestingModule()],
-      inputs: { holding, activePoint, points, formats: chartFormats('en-GB', masked, '1m') },
+      inputs: { holding, activePoint, points: range, formats: chartFormats('en-GB', masked, '1m') },
       providers: [
         provideZonelessChangeDetection(),
         { provide: LOCALE_ID, useValue: 'en-GB' },
@@ -93,5 +94,24 @@ describe('HoldingDetailFigures', () => {
     await vi.waitFor(() => expect(screen.getByTestId('holding-figure')).toHaveTextContent('€330.00'));
     expect(screen.queryByTestId('holding-scrub-change')).not.toBeInTheDocument();
     expect(screen.getByText('holdings.detail.today')).toBeInTheDocument();
+  });
+
+  it('should drop the ratio and its separator when the range starts at zero', async () => {
+    await renderFigures(false, { t: Date.UTC(2026, 8, 10), v: 50 }, [
+      { t: Date.UTC(2026, 7, 25), v: 0 },
+      { t: Date.UTC(2026, 8, 25), v: 100 },
+    ]);
+
+    const change = screen.getByTestId('holding-scrub-change');
+
+    expect(change).toHaveTextContent('+€50.00');
+    expect(change).not.toHaveTextContent('%');
+    expect(change).not.toHaveTextContent('·');
+  });
+
+  it('should align the figure digits with the other heroes', async () => {
+    await renderFigures(false);
+
+    expect(screen.getByTestId('holding-figure').querySelector('.tabular-nums')).toBeNull();
   });
 });

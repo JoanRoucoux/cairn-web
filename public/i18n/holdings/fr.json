@@ -105,7 +105,6 @@
     "quoteAt": "Cours du {{date}} à {{time}}",
     "quoteOn": "Cours du {{date}}",
     "rangeChange": {
-      "1d": "aujourd'hui",
       "7d": "sur 7 jours",
       "1m": "sur 1 mois",
       "1y": "sur 1 an",

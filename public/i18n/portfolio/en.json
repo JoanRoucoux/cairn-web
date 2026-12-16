@@ -31,6 +31,7 @@
     "summary": "Net worth from {{from}} to {{to}}, {{change}} over the period",
     "error": "The curve could not be loaded",
     "empty": "No history yet for this period.",
+    "sinceStart": "since the beginning",
     "reconstructed": "Reconstructed curve: today's composition applied to past prices, not the value measured at the time.",
     "period": {
       "1d": "today",

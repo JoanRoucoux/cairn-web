@@ -1,5 +1,5 @@
 @if (summary(); as summary) {
-  <div class="mb-4 flex flex-col px-1 lg:px-0">
+  <div class="mb-4 flex flex-col">
     <p class="text-label font-medium text-(--muted-foreground)">{{ 'portfolio.allocation.total' | transloco }}</p>
     <span class="text-hero font-semibold" data-testid="allocation-total-figure">
       <ui-amount currency="EUR" fraction="subdued" numeric="proportional" [value]="summary.totalEur" />
@@ -11,9 +11,9 @@
     }
   </div>
 } @else {
-  <div class="mb-4 flex flex-col px-1 lg:px-0" data-testid="allocation-total-pending">
+  <div class="mb-4 flex flex-col" data-testid="allocation-total-pending">
     <p class="text-label">&nbsp;</p>
-    <div class="flex h-11 items-center">
+    <div class="text-hero flex h-lh items-center">
       @if (totalShown() === 'loading') {
         <span class="block w-60" data-testid="allocation-total-skeleton"><ui-skeleton shape="figure" /></span>
       }
