@@ -87,9 +87,12 @@ describe('App', () => {
 
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const navigation = TestBed.inject(Router).navigateByUrl('/login');
+    let navigated = false;
+    const navigation = TestBed.inject(Router)
+      .navigateByUrl('/login')
+      .finally(() => (navigated = true));
 
-    for (let round = 0; round < 20; round++) {
+    while (!navigated) {
       await new Promise((resolve) => setTimeout(resolve, 0));
       for (const req of httpTesting.match('/api/session')) {
         req.flush(null, { status: 401, statusText: 'Unauthorized' });
