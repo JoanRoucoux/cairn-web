@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. See the [README](READM
 
 The Angular 22 frontend of Cairn (standalone components, zoneless, signals): a standalone personal application with its own navigation shell, served behind the same origin as the API.
 
-Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 24 (`.nvmrc`).
+Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 26 (`.nvmrc`).
 
 ## Commands
 
@@ -138,6 +138,7 @@ holds. A rollback redeploys an already released commit and mints no version.
 - Component tests use Angular Testing Library (`render`, `screen`, `userEvent`): query by role or label, not by CSS selectors. Stores, interceptors and form schemas use plain `TestBed` (a store is tested without rendering its page; see `account-list-store.spec.ts`, where `TestBed.tick()` flushes the effect that fires the request). jest-dom matchers are set up in `src/test-setup.ts`.
 - Zoneless + `rxResource` pitfalls: rendering (which runs change detection) must happen **before** flushing the `HttpTestingController`, and never `await fixture.whenStable()` before the flush (it hangs). After a flush, use `findBy*` queries (they re-run change detection).
 - Form submission and `rxResource` reloads reach HTTP through microtasks: wrap `expectOne` in `await vi.waitFor(...)`.
+- jsdom 31.3 ships a `matchMedia` that evaluates width queries against a 1024 x 768 screen, so `(min-width: 1024px)` matches and every spec would render the desktop layout. [src/test-setup.ts](src/test-setup.ts) deletes it: specs render the phone layout by default, and a desktop spec stubs `matchMedia` with `vi.stubGlobal`.
 - jsdom implements no `<dialog>` behavior: [src/test-setup.ts](src/test-setup.ts) shims `showModal`/`close` so specs can drive the markup, and the semantics that matter (initial focus on the safe action, Esc, focus returned to the trigger) are asserted in the Playwright suite instead.
 - `coverageInclude` in [angular.json](angular.json) makes every source file count, including those no spec imports. Without it v8 reports only what a test loaded, so a file with no spec is invisible rather than uncovered. `coverageExclude` holds the generated client and the pure wiring (bootstrap, `*-routes.ts`, `*-provider.ts`, environments); anything with behavior gets a spec.
 - Coverage is at 100% and must stay there; the CI thresholds are 85/80/70/85.
@@ -219,6 +220,7 @@ cairn-web is a standalone application: it owns its navigation shell, its theme a
 - `src/index.html` sets no `apple-mobile-web-app-status-bar-style` on purpose. With `black-translucent`, the home screen app runs under the iPhone status bar and iOS 26 lays its Liquid Glass edge blur over the top of the page, the header title and avatar included, with no CSS way out. The default style starts the page below an opaque status bar tinted by `theme-color`. iOS reads the setting when the app is added to the home screen: an existing install keeps the old bar until it is removed and added again.
 - `ci.yml` has no `push` trigger on purpose: `deploy.yml` calls it through `workflow_call` on every push to `main`, so adding `push` would run it twice.
 - The Dependabot `ignore` on Node majors (Docker image) is deliberate: the Node major follows `.nvmrc` and the CI's `node-version`, and the three change together by hand.
+- Node images from 25 on ship without corepack, so the Dockerfile installs it with npm before `corepack enable`; pnpm itself still comes from the `packageManager` field.
 - `deploy.yml` pipes `DEPLOY_SSH_KEY` through `tr -d '\r'`: a key pasted from Windows carries carriage returns that OpenSSH rejects without saying why.
 - The Dockerfile healthcheck targets `127.0.0.1`, not `localhost`: nginx listens on IPv4 only and `localhost` resolves to `::1` in the Alpine image, so the container would report unhealthy.
 - In `cliff.toml`, the `<!-- n -->` prefix of each group is a sort key that `striptags` removes from the output; without it git-cliff sorts the changelog groups alphabetically.

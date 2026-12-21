@@ -4,6 +4,8 @@ declare const process: { env: Record<string, string | undefined> };
 
 process.env['TZ'] = 'America/New_York';
 
+Reflect.deleteProperty(window, 'matchMedia');
+
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement): void {
   this.setAttribute('open', '');
 };
