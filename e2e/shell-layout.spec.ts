@@ -40,7 +40,31 @@ test.describe('shell on an iPhone', () => {
     await expect(compact).toHaveCSS('opacity', '1');
     await expect(page.locator('html')).toHaveAttribute('data-tab-bar-minimized');
 
+    const circle = (await page.locator('[data-tab-bar-round]').boundingBox())!;
+    const activeIcon = page.locator('nav[ui-tab-bar] a[aria-current="page"] [data-tab-icon-active] svg');
+    await expect
+      .poll(async () => {
+        const icon = (await activeIcon.boundingBox())!;
+        return Math.abs(icon.x + icon.width / 2 - (circle.x + circle.width / 2));
+      })
+      .toBeLessThanOrEqual(1);
+
     await page.evaluate(() => window.scrollTo(0, 380));
     await expect(page.locator('html')).not.toHaveAttribute('data-tab-bar-minimized');
+  });
+
+  test('keeps the tab bar whole on the profile, which is none of its destinations', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await mockApi(page);
+    await page.goto('/profile');
+    await expect(page.getByTestId('identity')).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(48);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+    await expect(page.locator('html')).not.toHaveAttribute('data-tab-bar-minimized');
+    await expect(page.locator('nav[ui-tab-bar] a').first()).toHaveCSS('opacity', '1');
   });
 });
