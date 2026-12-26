@@ -116,7 +116,7 @@ const account = {
   institution: 'Northwind Bank',
 };
 
-const accounts = [account, ...EXTRA_ACCOUNTS];
+export const accounts = [account, ...EXTRA_ACCOUNTS];
 
 let created = 0;
 
