@@ -3,6 +3,7 @@ import { Injectable, type Signal, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { TranslocoService } from '@jsverse/transloco';
+import { type Subscription, take } from 'rxjs';
 
 import { AVAILABLE_LANGS } from '@core/i18n/initial-lang';
 
@@ -12,6 +13,7 @@ import { AVAILABLE_LANGS } from '@core/i18n/initial-lang';
 export class LanguageStore {
   #translocoService = inject(TranslocoService);
   #document = inject(DOCUMENT);
+  #switching: Subscription | undefined;
 
   readonly activeLang: Signal<string> = toSignal(this.#translocoService.langChanges$, {
     initialValue: this.#translocoService.getActiveLang(),
@@ -26,6 +28,10 @@ export class LanguageStore {
   }
 
   setActiveLang(lang: string): void {
-    this.#translocoService.setActiveLang(lang);
+    this.#switching?.unsubscribe();
+    this.#switching = this.#translocoService
+      .load(lang)
+      .pipe(take(1))
+      .subscribe(() => this.#translocoService.setActiveLang(lang));
   }
 }
