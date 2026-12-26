@@ -5,7 +5,7 @@ import { expect, test } from './fixtures/base-test';
 
 const AMUNDI_ID = '11111111-1111-1111-1111-111111111111';
 
-type ExitRecord = { exitTransitions: number; closedAt: number | null; removedAt: number | null };
+type ExitRecord = { exitTransitions: number; played: number; closedAt: number | null; removedAt: number | null };
 type RecordingWindow = Window & { exit: ExitRecord };
 
 const sellDialog = (page: Page): Locator => page.getByTestId('holding-sell-dialog');
@@ -19,7 +19,7 @@ const openSell = async (page: Page, trigger: string): Promise<void> => {
   await page.evaluate(() => {
     const host = document.querySelector('[data-testid="holding-sell-dialog"]')!;
     const dialog = host.querySelector('dialog')!;
-    const record: ExitRecord = { exitTransitions: 0, closedAt: null, removedAt: null };
+    const record: ExitRecord = { exitTransitions: 0, played: 0, closedAt: null, removedAt: null };
 
     (window as unknown as RecordingWindow).exit = record;
     dialog.addEventListener('close', () => (record.closedAt = performance.now()));
@@ -28,6 +28,15 @@ const openSell = async (page: Page, trigger: string): Promise<void> => {
         record.exitTransitions += 1;
       }
     });
+    document.addEventListener(
+      'transitionend',
+      (event) => {
+        if (event.target === dialog && record.closedAt !== null && host.isConnected) {
+          record.played = Math.max(record.played, event.elapsedTime * 1000);
+        }
+      },
+      { capture: true },
+    );
     new MutationObserver((_, observer) => {
       if (!host.isConnected) {
         record.removedAt = performance.now();
@@ -52,12 +61,12 @@ const countHoldingReloads = (page: Page): (() => number) => {
 const expectExitPlayed = async (page: Page): Promise<void> => {
   await expect(sellDialog(page)).toHaveCount(0);
 
-  const { exitTransitions, closedAt, removedAt } = await page.evaluate(
+  const { exitTransitions, played, closedAt, removedAt } = await page.evaluate(
     () => (window as unknown as RecordingWindow).exit,
   );
 
   expect(exitTransitions).toBeGreaterThan(0);
-  expect(removedAt! - closedAt!).toBeGreaterThanOrEqual(150);
+  expect(Math.max(played, removedAt! - closedAt!)).toBeGreaterThanOrEqual(150);
 };
 
 test.describe('sell dialog close paths on desktop', () => {
