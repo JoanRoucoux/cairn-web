@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { mockApi } from './fixtures/api';
+import { accounts, mockApi } from './fixtures/api';
 import { expect, test } from './fixtures/base-test';
 import { LoginPageObject } from './pages/login-page';
 
@@ -213,10 +213,13 @@ test.describe('skeleton rule', () => {
       const probe = { armed: false, seen: false };
       (window as unknown as { skeletonProbe: Probe }).skeletonProbe = probe;
       new MutationObserver(() => {
-        if (probe.armed && document.querySelector('ui-skeleton')) {
+        const visible = [...document.querySelectorAll('ui-skeleton')].some((skeleton) =>
+          skeleton.checkVisibility({ visibilityProperty: true }),
+        );
+        if (probe.armed && visible) {
           probe.seen = true;
         }
-      }).observe(document, { childList: true, subtree: true });
+      }).observe(document, { attributes: true, childList: true, subtree: true });
     });
 
   const skeletonSeen = (page: Page): Promise<boolean> =>
@@ -224,22 +227,37 @@ test.describe('skeleton rule', () => {
 
   const answerAccounts = async (page: Page, milliseconds: number): Promise<void> => {
     await mockApi(page);
-    await page.route('**/api/accounts', async (route) => {
-      await page.evaluate(() => {
-        (window as unknown as { skeletonProbe: Probe }).skeletonProbe.armed = true;
-      });
-      if (milliseconds > 0) {
-        await new Promise((resolve) => setTimeout(resolve, milliseconds));
-      }
-      await route.fallback();
-    });
+    await page.addInitScript(
+      ({ body, delay }) => {
+        const send = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const url = new URL(input instanceof Request ? input.url : input, location.href);
+          if (url.pathname !== '/api/accounts') {
+            return send(input, init);
+          }
+          (window as unknown as { skeletonProbe: Probe }).skeletonProbe.armed = true;
+          if (delay > 0) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          }
+          return new Response(body, { headers: { 'content-type': 'application/json' } });
+        };
+      },
+      { body: JSON.stringify(accounts), delay: milliseconds },
+    );
   };
 
   test('shows no skeleton for a call answered at once', async ({ page }) => {
+    const start = new Date();
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(start);
     await watchSkeletons(page);
     await answerAccounts(page, 0);
     await page.goto('/accounts');
-    await expect(page.getByTestId('account-row').first()).toBeVisible();
+
+    const row = page.getByTestId('account-row').first();
+    while (!(await row.isVisible())) {
+      await page.clock.runFor(10);
+    }
 
     expect(await skeletonSeen(page)).toBe(false);
   });
