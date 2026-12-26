@@ -23,7 +23,7 @@ test.describe('shell', () => {
     await expect(portfolio.hideAmounts).toHaveAttribute('aria-pressed', 'true');
 
     await page
-      .getByRole('link', { name: /^(Portfolio|Portefeuille)$/ })
+      .getByRole('link', { name: /^(Home|Accueil)$/ })
       .first()
       .click();
     await expect(portfolio.totalValue).toHaveText(/••••/);

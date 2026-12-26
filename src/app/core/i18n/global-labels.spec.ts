@@ -2,8 +2,8 @@ import en from '../../../../public/i18n/en.json';
 import fr from '../../../../public/i18n/fr.json';
 
 describe('global labels', () => {
-  it('should call the portfolio page Portefeuille in the navigation and the page title', () => {
-    expect(fr.shell.portfolio).toBe('Portefeuille');
+  it('should call the portfolio page Accueil in the navigation and Portefeuille in the page title', () => {
+    expect(fr.shell.portfolio).toBe('Accueil');
     expect(fr.pageTitle.portfolio).toBe('Portefeuille');
   });
 
